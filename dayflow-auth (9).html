@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dayflow — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f7f8fa;
+    --paper-2:#eef0f4;
+    --surface:#ffffff;
+    --line:#e2e5ec;
+    --ink:#1e2433;
+    --ink-dim:#5b6274;
+
+    --blue:#3e5c8a;      --blue-dark:#2e4468;   --blue-tint:#eaf0f8;
+    --wine:#7c3a4a;       --wine-dark:#5e2b37;   --wine-tint:#f7ecee;
+
+    --danger:#b23a2e;   --danger-tint:#fbeae7;
+    --success:#276749;  --success-tint:#e8f4ee;
+
+    --neutral-dark:#2e2e2e;   --neutral-tint:#eeeeee;   --neutral-border:#d6d6d6;
+    --avatar-bg:#e3e4e6;      --avatar-fg:#9a9ca1;
+
+    --accent: var(--blue);
+    --accent-dark: var(--blue-dark);
+    --accent-tint: var(--blue-tint);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Inter',sans-serif; margin:0; font-weight:700; letter-spacing:-0.01em; line-height:1.2;}
+  .mono{font-family:'Inter',sans-serif; letter-spacing:.01em; font-variant-numeric:tabular-nums;}
+  #app{min-height:100vh; display:flex; flex-direction:column;}
+
+  /* ---------- Top brand bar ---------- */
+  .brandbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 40px; z-index:5; border-bottom:1px solid var(--line);
+    background:var(--surface);
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:30px;height:30px;border-radius:8px;
+    background:linear-gradient(135deg, var(--blue), var(--wine));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Inter',sans-serif;font-weight:700;font-size:15px;color:#fff;
+  }
+  .brand-name{font-family:'Inter',sans-serif;font-weight:700; font-size:17px; letter-spacing:-0.01em; color:var(--ink);}
+  .brand-tag{color:var(--ink-dim); font-size:13px; margin-left:8px; display:none; font-family:'Inter',sans-serif; font-weight:400;}
+  @media(min-width:720px){.brand-tag{display:inline;}}
+
+  /* ---------- PORTAL (role select) — two column, left copy / right cards ---------- */
+  .portal-shell{
+    flex:1; display:flex; justify-content:center;
+    padding:56px 24px;
+  }
+  .portal-grid{
+    width:100%; max-width:1460px;
+    display:grid; grid-template-columns:1fr; gap:40px;
+  }
+  @media(min-width:640px){
+    .portal-shell{ padding:64px 32px; }
+  }
+  @media(min-width:960px){
+    .portal-shell{ padding:56px 32px; }
+    .portal-grid{ width:92%; max-width:1460px; grid-template-columns:2fr 3fr; gap:44px; align-items:center; }
+  }
+
+  /* -- left: welcome copy, left-aligned -- */
+  .portal-left{ display:flex; flex-direction:column; justify-content:center; text-align:left; }
+  .portal-left .eyebrow{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:clamp(13px,1vw,15px); letter-spacing:.03em;
+    color:var(--accent-dark); margin-bottom:20px;
+  }
+  .portal-left h1{ font-size:clamp(34px,3.6vw,56px); font-weight:700; line-height:1.14; color:var(--ink); margin-bottom:24px; }
+  .portal-left h1 em{ font-style:normal; background:linear-gradient(135deg, var(--blue), var(--wine)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .portal-left p.lead{ color:var(--ink-dim); font-size:clamp(16px,1.25vw,19px); font-weight:400; line-height:1.6; max-width:48ch; margin-bottom:40px; }
+
+  .trust-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:16px;
+    padding:clamp(24px,2.2vw,32px); display:flex; flex-direction:column; gap:clamp(16px,1.6vw,22px); max-width:460px;
+  }
+  .trust-row{ display:flex; align-items:center; gap:14px; font-size:clamp(14px,1.05vw,16px); font-weight:400; line-height:1.5; color:var(--ink-dim); }
+  .trust-row .icon-badge{
+    width:38px; height:38px; border-radius:10px; background:var(--paper-2);
+    display:flex; align-items:center; justify-content:center; color:var(--ink-dim); flex:none;
+  }
+  .trust-row .icon-badge svg{ width:17px; height:17px; }
+  .trust-row strong{ color:var(--ink); font-weight:600; }
+
+  /* -- right: role cards column -- */
+  .portal-right{ display:flex; flex-direction:column; gap:22px; justify-content:center; width:100%; }
+  .role-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:18px;
+    padding:34px 38px; cursor:pointer; transition:border-color .18s, box-shadow .18s, transform .18s;
+    display:flex; align-items:center; gap:26px; text-align:left; width:100%;
+  }
+  .role-card:hover{ transform:translateY(-4px); box-shadow:0 22px 40px -22px rgba(23,30,45,.3); }
+  .role-card.employee:hover{ border-color:var(--blue); }
+  .role-card.hr:hover{ border-color:var(--wine); }
+  .role-card:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+
+  .role-profile-image{
+    width:88px; height:88px; border-radius:50%; flex-shrink:0;
+    object-fit:cover; border:3px solid #ffffff; box-shadow:0 4px 14px rgba(0,0,0,.10);
+    background:var(--avatar-bg);
+  }
+
+  .role-body{ flex:1; min-width:0; }
+  .role-card-label{
+    font-family:'Inter',sans-serif; font-size:14px; letter-spacing:.01em; font-weight:600;
+    margin-bottom:7px; color:var(--neutral-dark);
+  }
+
+  .role-card h3{ font-size:23px; color:var(--ink); margin-bottom:9px; line-height:1.3; font-weight:600; }
+  .role-card p.role-desc{ font-size:16px; font-weight:400; color:var(--ink-dim); line-height:1.55; margin-bottom:2px; }
+
+  .role-cta{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:15px; display:inline-flex; align-items:center; gap:7px;
+    color:var(--neutral-dark); margin-top:16px;
+  }
+
+  /* ---------- AUTH VIEW ---------- */
+  .auth-wrap{
+    flex:1; display:flex; align-items:center; justify-content:center;
+    padding:40px 20px;
+  }
+  .auth-card{
+    width:100%; max-width:460px; background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius); padding:36px 32px 32px;
+    box-shadow:0 20px 45px -28px rgba(23,30,45,.28);
+  }
+  .back-link{
+    color:var(--ink-dim); font-size:13px; font-weight:500; text-decoration:none; display:inline-flex;
+    align-items:center; gap:6px; margin-bottom:22px; font-family:'Inter',sans-serif; cursor:pointer;
+    background:none; border:none; padding:0;
+  }
+  .back-link:hover{ color:var(--ink); }
+  .role-chip{
+    display:inline-flex; align-items:center; gap:8px; padding:5px 12px; border-radius:999px;
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:500; letter-spacing:.01em;
+    margin-bottom:18px; border:1px solid;
+    color:var(--neutral-dark); border-color:var(--neutral-border); background:var(--neutral-tint);
+  }
+  .role-chip .dot{width:6px;height:6px;border-radius:50%; background:currentColor;}
+
+  .auth-card h1{ font-size:32px; font-weight:700; margin-bottom:8px; color:var(--ink); line-height:1.2; }
+  .auth-sub{ color:var(--ink-dim); font-size:15px; font-weight:400; line-height:1.5; margin-bottom:26px; }
+
+  .tabs{ display:flex; background:var(--paper-2); border-radius:10px; padding:4px; margin-bottom:26px; }
+  .tab{
+    flex:1; text-align:center; padding:9px 0; font-family:'Inter',sans-serif; font-weight:600;
+    font-size:14px; color:var(--ink-dim); border-radius:8px; cursor:pointer; transition:.2s;
+    border:none; background:none;
+  }
+  .tab.active{ background:var(--surface); color:var(--ink); box-shadow:0 1px 3px rgba(23,30,45,.12); }
+
+  .field{ margin-bottom:16px; }
+  .field label{
+    display:block; font-family:'Inter',sans-serif; font-size:13px; font-weight:500; letter-spacing:.01em;
+    color:var(--ink-dim); margin-bottom:7px;
+  }
+  .input-row{ position:relative; }
+  .field input, .field select{
+    width:100%; background:var(--paper); border:1px solid var(--line);
+    border-radius:9px; padding:12px 14px; color:var(--ink); font-size:15px;
+    font-family:'Inter',sans-serif; font-weight:400; outline:none; transition:border-color .15s, background .15s;
+  }
+  .field select{ appearance:none; cursor:pointer; }
+  .field input:focus, .field select:focus{ border-color:var(--accent); background:var(--surface); }
+  .field input.error{ border-color:var(--danger); }
+  .toggle-eye{
+    position:absolute; right:12px; top:50%; transform:translateY(-50%);
+    background:none; border:none; color:var(--ink-dim); cursor:pointer; font-size:12px; font-weight:600;
+    font-family:'Inter',sans-serif; letter-spacing:.03em;
+  }
+  .field-error{ color:var(--danger); font-size:13px; font-weight:400; margin-top:6px; display:none; }
+  .field-error.show{ display:block; }
+
+  .role-select-row{ display:flex; gap:10px; }
+  .role-pill{
+    flex:1; text-align:center; padding:10px 0; border-radius:9px; cursor:pointer;
+    border:1px solid var(--line); font-family:'Inter',sans-serif; font-weight:600;
+    font-size:14px; color:var(--ink-dim); transition:.15s; background:var(--paper);
+  }
+  .role-pill.selected{ border-color:var(--neutral-dark); color:var(--neutral-dark); background:var(--neutral-tint); }
+
+  .pw-rules{ display:flex; flex-wrap:wrap; gap:7px 16px; margin:-6px 0 16px; }
+  .pw-rule{ font-size:13px; font-weight:500; color:var(--ink-dim); font-family:'Inter',sans-serif; display:flex; align-items:center; gap:6px; }
+  .pw-rule .mark{ width:13px; height:13px; border-radius:50%; border:1px solid var(--line); display:inline-flex; align-items:center; justify-content:center; font-size:9px; color:transparent; }
+  .pw-rule.met{ color:var(--success); }
+  .pw-rule.met .mark{ background:var(--success); border-color:var(--success); color:#fff; }
+
+  .submit-btn{
+    width:100%; padding:13px 0; border-radius:9px; border:none; cursor:pointer;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:15px; letter-spacing:.01em;
+    background:var(--accent); color:#fff; margin-top:6px; transition:.15s;
+  }
+  .submit-btn:hover{ background:var(--accent-dark); }
+  .submit-btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+  .banner{
+    padding:11px 14px; border-radius:9px; font-size:13px; font-weight:500; margin-bottom:18px;
+    display:none; align-items:flex-start; gap:8px; line-height:1.5;
+  }
+  .banner.show{ display:flex; }
+  .banner.error{ background:var(--danger-tint); color:var(--danger); border:1px solid rgba(178,58,46,.25); }
+  .banner.success{ background:var(--success-tint); color:var(--success); border:1px solid rgba(39,103,73,.25); }
+
+  .foot-link{ text-align:center; margin-top:18px; font-size:13px; font-weight:400; color:var(--ink-dim); }
+  .foot-link button{ background:none; border:none; color:var(--accent-dark); font-weight:600; cursor:pointer; font-size:13px; font-family:'Inter',sans-serif; }
+
+  .checkbox-row{ display:flex; align-items:flex-start; gap:9px; margin:4px 0 18px; }
+  .checkbox-row input{ margin-top:3px; accent-color:var(--accent); flex:none; }
+  .checkbox-row label{ font-size:13px; font-weight:400; color:var(--ink-dim); line-height:1.5; text-transform:none; font-family:'Inter',sans-serif; }
+
+  /* ---------- VERIFY VIEW ---------- */
+  .code-row{ display:flex; gap:9px; justify-content:center; margin:22px 0 8px; }
+  .code-row input{
+    width:46px; height:56px; text-align:center; font-size:22px; font-weight:600; font-family:'Inter',sans-serif;
+    background:var(--paper); border:1px solid var(--line); border-radius:9px; color:var(--ink); outline:none;
+  }
+  .code-row input:focus{ border-color:var(--accent); background:var(--surface); }
+  .demo-note{
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:400; color:var(--ink-dim); text-align:center;
+    background:var(--paper-2); border-radius:9px; padding:10px; margin:18px 0; border:1px dashed var(--line); line-height:1.5;
+  }
+  .demo-note b{ color:var(--accent-dark); font-weight:600; }
+
+  /* ---------- DASHBOARD PLACEHOLDER ---------- */
+  .dash-wrap{ flex:1; display:flex; align-items:center; justify-content:center; padding:40px; }
+  .dash-card{ text-align:center; max-width:480px; }
+  .dash-card .mark{
+    width:56px; height:56px; border-radius:16px; margin:0 auto 22px; display:flex; align-items:center; justify-content:center;
+    background:var(--accent-tint); border:1px solid rgba(62,92,138,.3); color:var(--accent-dark); font-size:24px;
+  }
+  .dash-card h1{ font-size:32px; font-weight:700; margin-bottom:10px; color:var(--ink); line-height:1.2; }
+  .dash-card p{ color:var(--ink-dim); font-size:15px; font-weight:400; line-height:1.5; margin-bottom:26px;}
+  .logout-btn{
+    background:var(--surface); border:1px solid var(--line); color:var(--ink);
+    padding:10px 22px; border-radius:9px; font-family:'Inter',sans-serif; font-size:14px; font-weight:600; cursor:pointer;
+  }
+  .logout-btn:hover{ border-color:var(--accent); color:var(--accent-dark); }
+
+  .hidden{ display:none !important; }
+
+  /* ---------- RESPONSIVE REFINEMENTS ---------- */
+  @media(max-width:599px){
+    .brandbar{ padding:14px 20px; }
+    .brand-name{ font-size:16px; }
+    .portal-shell{ padding:36px 18px; }
+    .portal-grid{ gap:32px; }
+    .trust-card{ padding:20px; max-width:none; }
+    .role-card{ flex-direction:row; align-items:center; padding:22px 20px; gap:16px; }
+    .role-profile-image{ width:68px; height:68px; }
+    .auth-wrap{ padding:28px 16px; }
+    .auth-card{ padding:28px 22px 26px; }
+    .auth-card h1{ font-size:26px; }
+    .dash-wrap{ padding:28px 16px; }
+    .dash-card h1{ font-size:26px; }
+    .code-row input{ width:40px; height:50px; font-size:19px; }
+  }
+  @media(min-width:600px) and (max-width:959px){
+    .portal-shell{ padding:56px 32px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="brandbar">
+    <div class="brand">
+      <div class="brand-mark">D</div>
+      <div class="brand-name">Dayflow</div>
+      <div class="brand-tag">Every workday, perfectly aligned.</div>
+    </div>
+  </div>
+
+  <!-- ================= PORTAL VIEW ================= -->
+  <div class="portal-shell" id="view-portal">
+    <div class="portal-grid">
+
+      <!-- LEFT: welcome copy -->
+      <div class="portal-left">
+        <div class="eyebrow">Human Resource Management System</div>
+        <h1>Welcome to<br/><em>Dayflow.</em></h1>
+        <p class="lead">Select your role to continue. Dayflow serves employees and HR/Admin through dedicated, permission-scoped portals.</p>
+
+        <div class="trust-card">
+          <div class="trust-row">
+            <div class="icon-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            </div>
+            <span><strong>Secure sign-in</strong> — passwords follow strict security rules</span>
+          </div>
+          <div class="trust-row">
+            <div class="icon-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.2"/><path d="M4 20c0-3.5 3.5-6 8-6s8 2.5 8 6"/></svg>
+            </div>
+            <span><strong>Role-based access</strong> — employees and HR see only what applies to them</span>
+          </div>
+          <div class="trust-row">
+            <div class="icon-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            </div>
+            <span><strong>Email verification</strong> — required before any new account is active</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: role selection cards -->
+      <div class="portal-right">
+        <div class="role-card employee" onclick="choosePortalRole('employee')">
+          <img
+            src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=200&h=200&q=80"
+            alt="Professional Employee"
+            class="role-profile-image"
+          />
+          <div class="role-body">
+            <div class="role-card-label">Employee</div>
+            <h3>Manage your own workday</h3>
+            <p class="role-desc">View your profile, track attendance, apply for leave and check your salary details.</p>
+            <div class="role-cta">Continue as Employee <span>→</span></div>
+          </div>
+        </div>
+
+        <div class="role-card hr" onclick="choosePortalRole('hr')">
+          <img
+            src="https://images.unsplash.com/photo-1758873267202-44c33e64f084?auto=format&fit=crop&crop=faces&w=200&h=200&q=80"
+            alt="Professional HR / Admin working on a laptop"
+            class="role-profile-image"
+          />
+          <div class="role-body">
+            <div class="role-card-label">HR / Admin</div>
+            <h3>Oversee your organization</h3>
+            <p class="role-desc">Manage employee records, review attendance, approve leave and administer payroll.</p>
+            <div class="role-cta">Continue as HR / Admin <span>→</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= AUTH VIEW ================= -->
+  <div class="auth-wrap hidden" id="view-auth">
+    <div class="auth-card">
+      <button class="back-link" onclick="goToPortal()">← Choose a different role</button>
+      <div class="role-chip" id="roleChip"><span class="dot"></span><span id="roleChipText">Employee</span></div>
+
+      <div class="tabs">
+        <button class="tab active" id="tab-signin" onclick="switchAuthTab('signin')">Sign in</button>
+        <button class="tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign up</button>
+      </div>
+
+      <div class="banner" id="authBanner"></div>
+
+      <!-- SIGN IN FORM -->
+      <form id="form-signin" onsubmit="handleSignIn(event)">
+        <h1>Welcome back</h1>
+        <div class="auth-sub">Sign in to reach your dashboard.</div>
+
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="si-email" placeholder="you@company.com" required />
+          <div class="field-error" id="si-email-err"></div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="input-row">
+            <input type="password" id="si-password" placeholder="••••••••" required />
+            <button type="button" class="toggle-eye" onclick="toggleShow('si-password')">SHOW</button>
+          </div>
+          <div class="field-error" id="si-password-err"></div>
+        </div>
+        <button type="submit" class="submit-btn">Sign in</button>
+        <div class="foot-link">Forgot password? <button type="button" onclick="showBanner('authBanner','error','Password reset isn’t wired up in this demo yet.')">Reset it</button></div>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form id="form-signup" onsubmit="handleSignUp(event)" class="hidden">
+        <h1>Create your account</h1>
+        <div class="auth-sub">Register to get access to Dayflow.</div>
+
+        <div class="field">
+          <label>Employee ID</label>
+          <input type="text" id="su-empid" class="mono" placeholder="e.g. DF-0148" required />
+          <div class="field-error" id="su-empid-err"></div>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="su-email" placeholder="you@company.com" required />
+          <div class="field-error" id="su-email-err"></div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="input-row">
+            <input type="password" id="su-password" placeholder="••••••••" required />
+            <button type="button" class="toggle-eye" onclick="toggleShow('su-password')">SHOW</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Confirm password</label>
+          <input type="password" id="su-password2" placeholder="••••••••" required />
+          <div class="field-error" id="su-password2-err"></div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="su-agree" required />
+          <label for="su-agree">I confirm my details are accurate and agree to Dayflow's HR data handling policy.</label>
+        </div>
+
+        <button type="submit" class="submit-btn">Create account</button>
+        <div class="foot-link">Already registered? <button type="button" onclick="switchAuthTab('signin')">Sign in instead</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= VERIFY VIEW ================= -->
+  <div class="auth-wrap hidden" id="view-verify">
+    <div class="auth-card" style="text-align:center;">
+      <button class="back-link" style="text-align:left;" onclick="switchAuthTab('signup')">← Back</button>
+      <div class="role-chip" id="verifyChip"><span class="dot"></span><span>Verify email</span></div>
+      <h1>Check your inbox</h1>
+      <div class="auth-sub">Enter the 6-digit code we sent to <span id="verifyEmail" class="mono"></span>.</div>
+
+      <div class="demo-note">No mail server in this demo — your code is <b id="demoCode">000000</b></div>
+
+      <div class="banner" id="verifyBanner"></div>
+
+      <div class="code-row">
+        <input maxlength="1" class="code-digit" />
+        <input maxlength="1" class="code-digit" />
+        <input maxlength="1" class="code-digit" />
+        <input maxlength="1" class="code-digit" />
+        <input maxlength="1" class="code-digit" />
+        <input maxlength="1" class="code-digit" />
+      </div>
+      <button class="submit-btn" onclick="handleVerify()" style="margin-top:14px;">Verify email</button>
+      <div class="foot-link">Didn't get it? <button type="button" onclick="resendCode()">Resend code</button></div>
+    </div>
+  </div>
+
+  <!-- ================= DASHBOARD PLACEHOLDER ================= -->
+  <div class="dash-wrap hidden" id="view-dashboard">
+    <div class="dash-card">
+      <div class="mark">✓</div>
+      <h1 id="dashTitle">You're in</h1>
+      <p id="dashSub">Signed in successfully. This is where the role dashboard (attendance, leave, payroll) will live — out of scope for this step.</p>
+      <button class="logout-btn" onclick="logout()">Log out</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ---------------- mock in-memory "database" ----------------
+  // NOTE: resets on page refresh — this screen only builds the 3.1 auth
+  // frontend flow; a real backend/DB will replace this in the next step.
+  let users = [];
+  let pendingSignup = null;
+  let currentRole = 'employee'; // role chosen on the portal (drives sign-in context)
+  let signupRole = 'employee';  // role chosen inside the sign-up form
+
+  const $ = (id) => document.getElementById(id);
+
+  function showView(id){
+    ['view-portal','view-auth','view-verify','view-dashboard'].forEach(v=>{
+      $(v).classList.toggle('hidden', v!==id);
+    });
+  }
+
+  function setAccentColor(role){
+    const isHr = role==='hr';
+    document.documentElement.style.setProperty('--accent', isHr ? 'var(--wine)' : 'var(--blue)');
+    document.documentElement.style.setProperty('--accent-dark', isHr ? 'var(--wine-dark)' : 'var(--blue-dark)');
+    document.documentElement.style.setProperty('--accent-tint', isHr ? 'var(--wine-tint)' : 'var(--blue-tint)');
+  }
+
+  // ---------------- portal ----------------
+  function choosePortalRole(role){
+    currentRole = role;
+    setAccentColor(role);
+    const chip = $('roleChip');
+    chip.className = 'role-chip ' + role;
+    $('roleChipText').textContent = role === 'hr' ? 'HR / Admin portal' : 'Employee portal';
+    setSignupRole(role);
+    switchAuthTab('signin');
+    showView('view-auth');
+  }
+  function goToPortal(){ showView('view-portal'); clearBanner('authBanner'); }
+
+  // ---------------- auth tabs ----------------
+  function switchAuthTab(mode){
+    clearBanner('authBanner');
+    $('tab-signin').classList.toggle('active', mode==='signin');
+    $('tab-signup').classList.toggle('active', mode==='signup');
+    $('form-signin').classList.toggle('hidden', mode!=='signin');
+    $('form-signup').classList.toggle('hidden', mode!=='signup');
+    showView('view-auth');
+  }
+
+  function setSignupRole(role){
+    signupRole = role;
+    const pillEmployee = $('pill-employee');
+    const pillHr = $('pill-hr');
+    if(pillEmployee) pillEmployee.classList.toggle('selected', role==='employee');
+    if(pillHr) pillHr.classList.toggle('selected', role==='hr');
+  }
+
+  function toggleShow(id){
+    const el = $(id);
+    el.type = el.type === 'password' ? 'text' : 'password';
+  }
+
+  function showBanner(id, type, msg){
+    const b = $(id);
+    b.className = 'banner show ' + type;
+    b.textContent = msg;
+  }
+  function clearBanner(id){
+    const b = $(id);
+    b.className = 'banner';
+    b.textContent = '';
+  }
+
+  function fieldError(id, msg){
+    const input = document.querySelector(`#${id}`);
+    const err = $(id+'-err');
+    if(msg){
+      if(input) input.classList.add('error');
+      if(err){ err.textContent = msg; err.classList.add('show'); }
+    } else {
+      if(input) input.classList.remove('error');
+      if(err){ err.textContent=''; err.classList.remove('show'); }
+    }
+  }
+
+  // ---------------- password rule checks ----------------
+  function pwRuleState(pw){
+    return {
+      len: pw.length >= 8,
+      upper: /[A-Z]/.test(pw),
+      num: /[0-9]/.test(pw),
+      special: /[^A-Za-z0-9]/.test(pw)
+    };
+  }
+  function checkPwRules(){
+    const pw = $('su-password').value;
+    const state = pwRuleState(pw);
+    document.querySelectorAll('#pwRules .pw-rule').forEach(el=>{
+      const rule = el.dataset.rule;
+      el.classList.toggle('met', state[rule]);
+    });
+    return state;
+  }
+  function pwPasses(pw){
+    const s = pwRuleState(pw);
+    return s.len && s.upper && s.num && s.special;
+  }
+
+  // ---------------- sign up ----------------
+  function handleSignUp(e){
+    e.preventDefault();
+    clearBanner('authBanner');
+    ['su-empid','su-email','su-password2'].forEach(id=>fieldError(id,''));
+
+    const empId = $('su-empid').value.trim();
+    const email = $('su-email').value.trim().toLowerCase();
+    const pw = $('su-password').value;
+    const pw2 = $('su-password2').value;
+
+    let ok = true;
+    if(!empId){ fieldError('su-empid','Employee ID is required.'); ok=false; }
+    if(!/^\S+@\S+\.\S+$/.test(email)){ fieldError('su-email','Enter a valid email address.'); ok=false; }
+    if(users.some(u=>u.email===email)){ fieldError('su-email','An account with this email already exists.'); ok=false; }
+    if(!pwPasses(pw)){ showBanner('authBanner','error','Password does not meet the security requirements below.'); ok=false; }
+    if(pw !== pw2){ fieldError('su-password2','Passwords do not match.'); ok=false; }
+    if(!$('su-agree').checked){ showBanner('authBanner','error','Please confirm the checkbox to continue.'); ok=false; }
+    if(!ok) return;
+
+    const code = String(Math.floor(100000 + Math.random()*900000));
+    pendingSignup = { empId, email, password: pw, role: signupRole, code };
+
+    $('verifyEmail').textContent = email;
+    $('demoCode').textContent = code;
+    $('verifyChip').className = 'role-chip ' + signupRole;
+    document.querySelectorAll('.code-digit').forEach(i=>i.value='');
+    clearBanner('verifyBanner');
+    setupCodeInputs();
+    showView('view-verify');
+  }
+
+  function setupCodeInputs(){
+    const inputs = document.querySelectorAll('.code-digit');
+    inputs.forEach((inp, idx)=>{
+      inp.oninput = () => {
+        inp.value = inp.value.replace(/[^0-9]/g,'');
+        if(inp.value && idx < inputs.length-1) inputs[idx+1].focus();
+      };
+      inp.onkeydown = (e) => {
+        if(e.key==='Backspace' && !inp.value && idx>0) inputs[idx-1].focus();
+      };
+    });
+    inputs[0].focus();
+  }
+
+  function resendCode(){
+    if(!pendingSignup) return;
+    pendingSignup.code = String(Math.floor(100000 + Math.random()*900000));
+    $('demoCode').textContent = pendingSignup.code;
+    showBanner('verifyBanner','success','A new code has been sent.');
+  }
+
+  function handleVerify(){
+    if(!pendingSignup) return;
+    const entered = Array.from(document.querySelectorAll('.code-digit')).map(i=>i.value).join('');
+    if(entered.length < 6){
+      showBanner('verifyBanner','error','Enter all 6 digits.');
+      return;
+    }
+    if(entered !== pendingSignup.code){
+      showBanner('verifyBanner','error','That code is incorrect. Check the demo code and try again.');
+      return;
+    }
+    users.push({ empId: pendingSignup.empId, email: pendingSignup.email, password: pendingSignup.password, role: pendingSignup.role });
+    pendingSignup = null;
+    switchAuthTab('signin');
+    showBanner('authBanner','success','Email verified — your account is ready. Sign in below.');
+  }
+
+  // ---------------- sign in ----------------
+  function handleSignIn(e){
+    e.preventDefault();
+    clearBanner('authBanner');
+    ['si-email','si-password'].forEach(id=>fieldError(id,''));
+
+    const email = $('si-email').value.trim().toLowerCase();
+    const pw = $('si-password').value;
+
+    const user = users.find(u=>u.email===email);
+    if(!user){
+      showBanner('authBanner','error','No account found with that email. Try signing up instead.');
+      return;
+    }
+    if(user.password !== pw){
+      showBanner('authBanner','error','Incorrect email or password.');
+      return;
+    }
+    if(user.role !== currentRole){
+      showBanner('authBanner','error',`This account is registered as ${user.role.toUpperCase()}. Go back and choose the right portal.`);
+      return;
+    }
+
+    $('dashTitle').textContent = `Welcome, ${user.empId}`;
+    $('dashSub').textContent = `Signed in as ${user.role === 'hr' ? 'HR / Admin' : 'Employee'}. This is where the dashboard (attendance, leave, payroll) will be built next — out of scope for this step.`;
+    showView('view-dashboard');
+  }
+
+  function logout(){
+    showView('view-portal');
+  }
+
+  setAccentColor('employee');
+</script>
+</body>
+</html>
