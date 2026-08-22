@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dayflow — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f7f8fa;
+    --paper-2:#eef0f4;
+    --surface:#ffffff;
+    --line:#e2e5ec;
+    --ink:#1e2433;
+    --ink-dim:#5b6274;
+
+    --blue:#3e5c8a;      --blue-dark:#2e4468;   --blue-tint:#eaf0f8;
+    --wine:#7c3a4a;       --wine-dark:#5e2b37;   --wine-tint:#f7ecee;
+
+    --danger:#b23a2e;   --danger-tint:#fbeae7;
+    --success:#276749;  --success-tint:#e8f4ee;
+
+    --neutral-dark:#2e2e2e;   --neutral-tint:#eeeeee;   --neutral-border:#d6d6d6;
+    --avatar-bg:#e3e4e6;      --avatar-fg:#9a9ca1;
+
+    --accent: var(--blue);
+    --accent-dark: var(--blue-dark);
+    --accent-tint: var(--blue-tint);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Inter',sans-serif; margin:0; font-weight:700; letter-spacing:-0.01em; line-height:1.2;}
+  .mono{font-family:'Inter',sans-serif; letter-spacing:.01em; font-variant-numeric:tabular-nums;}
+  #app{min-height:100vh; display:flex; flex-direction:column;}
+
+  /* ---------- Minimal top strip ---------- */
+  .brandbar-mini{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px; z-index:5;
+  }
+  .brand-mini{display:flex; align-items:center; gap:9px;}
+  .brand-mark{
+    width:26px;height:26px;border-radius:7px;
+    background:linear-gradient(135deg, var(--blue), var(--wine));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Inter',sans-serif;font-weight:700;font-size:13px;color:#fff;
+    flex:none;
+  }
+  .brand-mini-name{font-family:'Inter',sans-serif;font-weight:700; font-size:15px; letter-spacing:-0.01em; color:var(--ink);}
+
+  .about-link{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13px; color:var(--ink-dim);
+    background:none; border:1px solid var(--line); border-radius:999px; padding:7px 16px;
+    cursor:pointer; transition:.15s;
+  }
+  .about-link:hover{ color:var(--ink); border-color:var(--accent); }
+
+  /* ---------- ABOUT US MODAL ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(23,30,45,.5); z-index:50;
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .modal-card{
+    background:var(--surface); border-radius:18px; width:100%; max-width:640px;
+    max-height:86vh; overflow-y:auto; padding:36px 40px 40px; position:relative;
+    box-shadow:0 30px 60px -30px rgba(23,30,45,.4);
+  }
+  .modal-close{
+    position:absolute; top:20px; right:20px; background:var(--paper-2); border:none;
+    width:32px; height:32px; border-radius:50%; cursor:pointer; color:var(--ink-dim);
+    font-size:14px; display:flex; align-items:center; justify-content:center; transition:.15s;
+  }
+  .modal-close:hover{ background:var(--paper); color:var(--ink); }
+  .modal-card h2{ font-size:26px; font-weight:700; color:var(--ink); margin-bottom:4px; }
+  .about-tagline{ color:var(--accent-dark); font-size:14px; font-weight:600; margin-bottom:24px; }
+  .about-section{ margin-bottom:22px; }
+  .about-section:last-child{ margin-bottom:0; }
+  .about-section h3{ font-size:15px; font-weight:600; color:var(--ink); margin-bottom:10px; }
+  .about-section p{ color:var(--ink-dim); font-size:14.5px; font-weight:400; line-height:1.6; margin-bottom:8px; }
+  .about-section p:last-child{ margin-bottom:0; }
+  .about-section ul{ margin:0; padding-left:20px; display:flex; flex-direction:column; gap:9px; }
+  .about-section li{ color:var(--ink-dim); font-size:14.5px; font-weight:400; line-height:1.55; }
+  .about-section li strong{ color:var(--ink); font-weight:600; }
+  @media(max-width:599px){
+    .modal-card{ padding:28px 22px 30px; }
+  }
+
+  /* ---------- CENTERED AUTH SHELL (single-card composition) ---------- */
+  .auth-shell{
+    flex:1; display:flex; align-items:center; justify-content:center;
+    padding:24px 20px 48px;
+  }
+  .auth-card-new{
+    width:100%; max-width:440px; background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius); padding:38px 36px 34px;
+    box-shadow:0 24px 50px -30px rgba(23,30,45,.30);
+  }
+
+  /* -- card brand block -- */
+  .card-brand{ display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:22px; }
+  .brand-mark-lg{
+    width:44px; height:44px; border-radius:12px; margin-bottom:12px;
+    background:linear-gradient(135deg, var(--blue), var(--wine));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:20px; color:#fff;
+  }
+  .card-brand-name{ font-size:20px; font-weight:700; color:var(--ink); letter-spacing:-0.01em; }
+  .card-tagline{ font-size:13px; font-weight:400; color:var(--ink-dim); margin-top:4px; }
+
+  .auth-heading{ font-size:22px; font-weight:600; color:var(--ink); text-align:center; margin-bottom:6px; }
+  .auth-subtext{ font-size:14px; font-weight:400; color:var(--ink-dim); text-align:center; line-height:1.5; margin-bottom:24px; }
+
+  /* -- segmented role switcher -- */
+  .role-segment{ display:flex; gap:6px; background:var(--paper-2); border-radius:10px; padding:4px; margin-bottom:20px; }
+  .role-seg-btn{
+    flex:1; text-align:center; padding:10px 0; font-family:'Inter',sans-serif; font-weight:600;
+    font-size:14px; color:var(--ink-dim); border-radius:8px; cursor:pointer; transition:.15s;
+    border:none; background:none;
+  }
+  .role-seg-btn.selected{ background:var(--surface); color:var(--accent-dark); box-shadow:0 1px 3px rgba(23,30,45,.12); }
+
+  .tabs{ display:flex; background:var(--paper-2); border-radius:10px; padding:4px; margin-bottom:24px; }
+  .tab{
+    flex:1; text-align:center; padding:9px 0; font-family:'Inter',sans-serif; font-weight:600;
+    font-size:14px; color:var(--ink-dim); border-radius:8px; cursor:pointer; transition:.2s;
+    border:none; background:none;
+  }
+  .tab.active{ background:var(--surface); color:var(--ink); box-shadow:0 1px 3px rgba(23,30,45,.12); }
+
+  .field{ margin-bottom:16px; }
+  .field label{
+    display:block; font-family:'Inter',sans-serif; font-size:13px; font-weight:500; letter-spacing:.01em;
+    color:var(--ink-dim); margin-bottom:7px;
+  }
+  .input-row{ position:relative; }
+  .field input, .field select{
+    width:100%; background:var(--paper); border:1px solid var(--line);
+    border-radius:9px; padding:12px 14px; color:var(--ink); font-size:15px;
+    font-family:'Inter',sans-serif; font-weight:400; outline:none; transition:border-color .15s, background .15s;
+  }
+  .field select{ appearance:none; cursor:pointer; }
+  .field input:focus, .field select:focus{ border-color:var(--accent); background:var(--surface); }
+  .field input.error{ border-color:var(--danger); }
+  .toggle-eye{
+    position:absolute; right:12px; top:50%; transform:translateY(-50%);
+    background:none; border:none; color:var(--ink-dim); cursor:pointer; font-size:12px; font-weight:600;
+    font-family:'Inter',sans-serif; letter-spacing:.03em;
+  }
+  .field-error{ color:var(--danger); font-size:13px; font-weight:400; margin-top:6px; display:none; }
+  .field-error.show{ display:block; }
+
+  .role-select-row{ display:flex; gap:10px; }
+  .role-pill{
+    flex:1; text-align:center; padding:10px 0; border-radius:9px; cursor:pointer;
+    border:1px solid var(--line); font-family:'Inter',sans-serif; font-weight:600;
+    font-size:14px; color:var(--ink-dim); transition:.15s; background:var(--paper);
+  }
+  .role-pill.selected{ border-color:var(--neutral-dark); color:var(--neutral-dark); background:var(--neutral-tint); }
+
+  .pw-rules{ display:flex; flex-wrap:wrap; gap:7px 16px; margin:-6px 0 16px; }
+  .pw-rule{ font-size:13px; font-weight:500; color:var(--ink-dim); font-family:'Inter',sans-serif; display:flex; align-items:center; gap:6px; }
+  .pw-rule .mark{ width:13px; height:13px; border-radius:50%; border:1px solid var(--line); display:inline-flex; align-items:center; justify-content:center; font-size:9px; color:transparent; }
+  .pw-rule.met{ color:var(--success); }
+  .pw-rule.met .mark{ background:var(--success); border-color:var(--success); color:#fff; }
+
+  .row-between{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 0 20px; flex-wrap:wrap; }
+  .checkbox-inline{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:400; color:var(--ink-dim); cursor:pointer; }
+  .checkbox-inline input{ accent-color:var(--accent); }
+  .link-btn{
+    background:none; border:none; color:var(--accent-dark); font-weight:600; cursor:pointer;
+    font-size:13px; font-family:'Inter',sans-serif; padding:0;
+  }
+
+  .submit-btn{
+    width:100%; padding:13px 0; border-radius:9px; border:none; cursor:pointer;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:15px; letter-spacing:.01em;
+    background:var(--accent); color:#fff; margin-top:2px; transition:.15s;
+  }
+  .submit-btn:hover{ background:var(--accent-dark); }
+  .submit-btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+  .banner{
+    padding:11px 14px; border-radius:9px; font-size:13px; font-weight:500; margin-bottom:18px;
+    display:none; align-items:flex-start; gap:8px; line-height:1.5;
+  }
+  .banner.show{ display:flex; }
+  .banner.error{ background:var(--danger-tint); color:var(--danger); border:1px solid rgba(178,58,46,.25); }
+  .banner.success{ background:var(--success-tint); color:var(--success); border:1px solid rgba(39,103,73,.25); }
+
+  .foot-link{ text-align:center; margin-top:18px; font-size:13px; font-weight:400; color:var(--ink-dim); }
+  .foot-link button{ background:none; border:none; color:var(--accent-dark); font-weight:600; cursor:pointer; font-size:13px; font-family:'Inter',sans-serif; }
+
+  .checkbox-row{ display:flex; align-items:flex-start; gap:9px; margin:4px 0 18px; }
+  .checkbox-row input{ margin-top:3px; accent-color:var(--accent); flex:none; }
+  .checkbox-row label{ font-size:13px; font-weight:400; color:var(--ink-dim); line-height:1.5; text-transform:none; font-family:'Inter',sans-serif; }
+
+  .back-link{
+    color:var(--ink-dim); font-size:13px; font-weight:500; text-decoration:none; display:inline-flex;
+    align-items:center; gap:6px; margin-bottom:18px; font-family:'Inter',sans-serif; cursor:pointer;
+    background:none; border:none; padding:0;
+  }
+  .back-link:hover{ color:var(--ink); }
+
+  .role-chip{
+    display:inline-flex; align-items:center; gap:8px; padding:5px 12px; border-radius:999px;
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:500; letter-spacing:.01em;
+    margin-bottom:18px; border:1px solid;
+    color:var(--neutral-dark); border-color:var(--neutral-border); background:var(--neutral-tint);
+  }
+  .role-chip .dot{width:6px;height:6px;border-radius:50%; background:currentColor;}
+
+  /* -- trust strip at the bottom of the card -- */
+  .trust-mini{
+    text-align:center; font-size:12.5px; font-weight:500; color:var(--ink-dim);
+    margin-top:26px; padding-top:18px; border-top:1px solid var(--line);
+    letter-spacing:.01em;
+  }
+
+  /* ---------- VERIFY VIEW ---------- */
+  .code-row{ display:flex; gap:9px; justify-content:center; margin:22px 0 8px; }
+  .code-row input{
+    width:46px; height:56px; text-align:center; font-size:22px; font-weight:600; font-family:'Inter',sans-serif;
+    background:var(--paper); border:1px solid var(--line); border-radius:9px; color:var(--ink); outline:none;
+  }
+  .code-row input:focus{ border-color:var(--accent); background:var(--surface); }
+  .demo-note{
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:400; color:var(--ink-dim); text-align:center;
+    background:var(--paper-2); border-radius:9px; padding:10px; margin:18px 0; border:1px dashed var(--line); line-height:1.5;
+  }
+  .demo-note b{ color:var(--accent-dark); font-weight:600; }
+
+  /* ---------- DASHBOARD PLACEHOLDER ---------- */
+  .dash-card .mark{
+    width:52px; height:52px; border-radius:15px; margin:0 auto 20px; display:flex; align-items:center; justify-content:center;
+    background:var(--accent-tint); border:1px solid rgba(62,92,138,.3); color:var(--accent-dark); font-size:22px;
+  }
+  .dash-card h1{ font-size:26px; font-weight:700; margin-bottom:10px; color:var(--ink); line-height:1.2; }
+  .dash-card p{ color:var(--ink-dim); font-size:15px; font-weight:400; line-height:1.5; margin-bottom:26px;}
+  .logout-btn{
+    background:var(--surface); border:1px solid var(--line); color:var(--ink);
+    padding:10px 22px; border-radius:9px; font-family:'Inter',sans-serif; font-size:14px; font-weight:600; cursor:pointer;
+  }
+  .logout-btn:hover{ border-color:var(--accent); color:var(--accent-dark); }
+
+  .hidden{ display:none !important; }
+
+
+  /* ---------- COMPANY SELECTION ---------- */
+  .wide-card{ max-width:880px; }
+  .step-tag{
+    display:inline-flex; align-items:center; gap:8px; align-self:center; padding:5px 12px; border-radius:999px;
+    font-size:12.5px; font-weight:600; letter-spacing:.02em; color:var(--accent-dark);
+    background:var(--accent-tint); border:1px solid rgba(62,92,138,.25); margin-bottom:14px;
+  }
+  .company-search{ position:relative; margin-bottom:18px; }
+  .company-search input{
+    width:100%; background:var(--paper); border:1px solid var(--line); border-radius:9px;
+    padding:12px 14px; color:var(--ink); font-size:15px; font-family:'Inter',sans-serif; font-weight:400;
+    outline:none; transition:border-color .15s, background .15s;
+  }
+  .company-search input:focus{ border-color:var(--accent); background:var(--surface); }
+
+  .company-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .company-card{
+    display:flex; align-items:center; justify-content:center; width:100%; aspect-ratio:16/9;
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 15px; cursor:pointer; position:relative;
+    font-family:'Inter',sans-serif; transition:transform .15s, box-shadow .15s, border-color .15s, background .15s;
+  }
+  .company-card:hover{
+    transform:translateY(-2px); border-color:var(--accent);
+    box-shadow:0 12px 24px -16px rgba(23,30,45,.45); background:var(--surface);
+  }
+  .company-card:focus{ outline:none; }
+  .company-card:focus-visible{
+    outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-tint), 0 0 0 1px var(--accent);
+  }
+  .company-card.selected{
+    border-color:var(--accent); background:var(--accent-tint);
+    box-shadow:0 0 0 1px var(--accent) inset;
+  }
+  .company-logo{
+    width:72px; height:72px; border-radius:14px; flex:none; display:flex; align-items:center; justify-content:center;
+    background:var(--surface); border:1px solid var(--line); padding:10px; overflow:hidden;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:20px; letter-spacing:-0.01em;
+    color:var(--accent-dark); font-variant-numeric:tabular-nums; object-fit:contain;
+  }
+  .company-card.selected .company-logo{ border-color:var(--accent); }
+  .company-check{
+    position:absolute; top:12px; right:12px; width:19px; height:19px; border-radius:50%;
+    border:1px solid var(--line); background:var(--surface);
+    display:flex; align-items:center; justify-content:center; font-size:11px; color:transparent; transition:.15s;
+  }
+  .company-card.selected .company-check{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .empty-state{
+    text-align:center; color:var(--ink-dim); font-size:14px; font-weight:500;
+    padding:28px 10px; border:1px dashed var(--line); border-radius:var(--radius); background:var(--paper);
+  }
+  .step-actions{ margin-top:22px; display:flex; justify-content:center; }
+  .step-actions .submit-btn{ max-width:300px; }
+
+  /* ---------- SELECTED COMPANY CONTEXT ---------- */
+  .company-context{
+    display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:11px;
+    background:var(--paper); border:1px solid var(--line); margin-bottom:18px;
+  }
+  .company-context .company-logo{ width:34px; height:34px; border-radius:9px; font-size:12px; padding:4px; }
+  .company-context .company-logo svg{ width:100%; height:100%; }
+  .company-logo svg{ max-width:100%; max-height:100%; }
+  .company-context .ctx-body{ flex:1; min-width:0; }
+  .company-context .ctx-name{ font-size:14px; font-weight:600; color:var(--ink); line-height:1.3; }
+  .company-context .ctx-sub{ font-size:12.5px; font-weight:400; color:var(--ink-dim); }
+  .change-company{
+    background:none; border:none; padding:0; cursor:pointer; flex:none;
+    font-family:'Inter',sans-serif; font-size:12.5px; font-weight:600; color:var(--accent-dark);
+  }
+  .change-company:hover{ text-decoration:underline; }
+
+  /* -- role step cards -- */
+  .role-choice-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .role-choice{
+    text-align:center; padding:20px 14px; border-radius:var(--radius); cursor:pointer;
+    border:1px solid var(--line); background:var(--paper); transition:.15s;
+    font-family:'Inter',sans-serif;
+  }
+  .role-choice:hover{ border-color:var(--accent); transform:translateY(-2px); }
+  .role-choice .rc-title{ font-size:15px; font-weight:600; color:var(--ink); }
+  .role-choice .rc-desc{ font-size:12.5px; font-weight:400; color:var(--ink-dim); margin-top:4px; line-height:1.45; }
+  .role-choice.selected{ border-color:var(--accent); background:var(--accent-tint); box-shadow:0 0 0 1px var(--accent) inset; }
+
+  @media(max-width:960px){
+    .company-grid{ grid-template-columns:repeat(2,1fr); }
+  }
+  @media(max-width:640px){
+    .company-grid{ grid-template-columns:1fr; }
+    .role-choice-row{ grid-template-columns:1fr; }
+  }
+
+  /* ---------- RESPONSIVE REFINEMENTS ---------- */
+  @media(max-width:599px){
+    .brandbar-mini{ padding:14px 18px; }
+    .auth-shell{ padding:16px 14px 32px; }
+    .auth-card-new{ padding:28px 22px 26px; }
+    .card-brand-name{ font-size:18px; }
+    .auth-heading{ font-size:20px; }
+    .code-row input{ width:40px; height:50px; font-size:19px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="brandbar-mini">
+    <div class="brand-mini">
+      <div class="brand-mark">D</div>
+      <div class="brand-mini-name">Dayflow</div>
+    </div>
+    <button class="about-link" onclick="openAboutModal()">About us</button>
+  </div>
+
+  <!-- ================= ABOUT US MODAL ================= -->
+  <div class="modal-overlay hidden" id="aboutOverlay" onclick="if(event.target===this) closeAboutModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+      <button class="modal-close" onclick="closeAboutModal()" aria-label="Close">✕</button>
+
+      <h2 id="aboutTitle">About Dayflow</h2>
+      <p class="about-tagline">Every workday, perfectly aligned.</p>
+
+      <div class="about-section">
+        <h3>Overview</h3>
+        <p>Dayflow is a proposed Human Resource Management System (HRMS) built to digitize and streamline core HR operations — onboarding, profiles, attendance, leave, and payroll.</p>
+        <p>Wireframes and diagrams for the system are maintained via Excalidraw.</p>
+      </div>
+
+      <div class="about-section">
+        <h3>User Roles</h3>
+        <ul>
+          <li><strong>Admin / HR Officer</strong> — manages employees, approves leave and attendance, controls payroll.</li>
+          <li><strong>Employee</strong> — views own profile, tracks attendance, applies for leave, views salary (read-only).</li>
+        </ul>
+      </div>
+
+      <div class="about-section">
+        <h3>Core Features</h3>
+        <ul>
+          <li><strong>Authentication</strong> — Sign up with Employee ID, email, password, and role selection; email verification required; sign in with error handling for wrong credentials.</li>
+          <li><strong>Dashboards</strong> — Employees see profile, attendance, and leave request cards; Admins see employee list, attendance records, and leave approvals.</li>
+          <li><strong>Profile Management</strong> — Employees can edit limited fields (address, phone, photo); Admins can edit all employee details.</li>
+          <li><strong>Attendance Tracking</strong> — Daily/weekly views, check-in/check-out, status types (Present, Absent, Half-day, Leave); employees see only their own, Admins see everyone's.</li>
+          <li><strong>Leave Management</strong> — Employees apply for Paid/Sick/Unpaid leave with date range and remarks; status moves through Pending, Approved, Rejected; Admins approve/reject with comments.</li>
+          <li><strong>Payroll</strong> — Read-only for employees; Admins can view all payroll and update salary structures.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= STEP 1: COMPANY SELECTION ================= -->
+  <div class="auth-shell" id="view-company">
+    <div class="auth-card-new wide-card">
+      <div class="card-brand">
+        <div class="brand-mark-lg">D</div>
+        <div class="card-brand-name">Dayflow</div>
+        <div class="card-tagline">Every workday, perfectly aligned.</div>
+      </div>
+
+      <h2 class="auth-heading">Select Your Company</h2>
+      <p class="auth-subtext">Choose the company you work for to continue.</p>
+
+      <div class="banner" id="companyBanner"></div>
+
+      <div class="company-search">
+        <input type="text" id="companySearch" placeholder="Search your company..." oninput="renderCompanies()" autocomplete="off" aria-label="Search your company" />
+      </div>
+
+      <div class="company-grid" id="companyGrid"></div>
+      <div class="empty-state hidden" id="companyEmpty">No company found.</div>
+
+      <div class="step-actions">
+        <button type="button" class="submit-btn" id="companyContinue" onclick="continueFromCompany()" disabled>Continue</button>
+      </div>
+
+      <div class="trust-mini">Secure &bull; Multi-company &bull; Role-based</div>
+    </div>
+  </div>
+
+  <!-- ================= STEP 2: ROLE SELECTION ================= -->
+  <div class="auth-shell hidden" id="view-role">
+    <div class="auth-card-new">
+      <div class="card-brand">
+        <div class="brand-mark-lg">D</div>
+        <div class="card-brand-name">Dayflow</div>
+      </div>
+
+      <div class="company-context" id="roleCompanyCtx"></div>
+
+      <h2 class="auth-heading">Select your role</h2>
+      <p class="auth-subtext">Pick how you'll be signing in to this workspace.</p>
+
+      <div class="role-choice-row">
+        <div class="role-choice selected" id="choice-employee" onclick="chooseRoleStep('employee')">
+          <div class="rc-title">Employee</div>
+          <div class="rc-desc">Profile, attendance, leave and payslips</div>
+        </div>
+        <div class="role-choice" id="choice-hr" onclick="chooseRoleStep('hr')">
+          <div class="rc-title">HR / Admin</div>
+          <div class="rc-desc">Manage people, approvals and payroll</div>
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <button type="button" class="submit-btn" onclick="continueFromRole()">Continue</button>
+      </div>
+
+      <div class="trust-mini">Secure &bull; Role-based &bull; Verified</div>
+    </div>
+  </div>
+
+  <!-- ================= AUTH VIEW (centered single card) ================= -->
+  <div class="auth-shell hidden" id="view-auth">
+    <div class="auth-card-new">
+
+      <div class="card-brand">
+        <div class="brand-mark-lg">D</div>
+        <div class="card-brand-name">Dayflow</div>
+        <div class="card-tagline">Every workday, perfectly aligned.</div>
+      </div>
+
+      <div class="company-context" id="authCompanyCtx"></div>
+
+      <h2 class="auth-heading" id="authHeading">Sign in to your account</h2>
+      <p class="auth-subtext" id="authSub">Enter your credentials to continue.</p>
+
+      <div class="role-segment" role="tablist" aria-label="Select role">
+        <button type="button" class="role-seg-btn selected" id="seg-employee" onclick="choosePortalRole('employee')">Employee</button>
+        <button type="button" class="role-seg-btn" id="seg-hr" onclick="choosePortalRole('hr')">HR / Admin</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" id="tab-signin" onclick="switchAuthTab('signin')">Sign in</button>
+        <button class="tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign up</button>
+      </div>
+
+      <div class="banner" id="authBanner"></div>
+
+      <!-- SIGN IN FORM -->
+      <form id="form-signin" onsubmit="handleSignIn(event)">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="si-email" placeholder="you@company.com" required />
+          <div class="field-error" id="si-email-err"></div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="input-row">
+            <input type="password" id="si-password" placeholder="••••••••" required />
+            <button type="button" class="toggle-eye" onclick="toggleShow('si-password')">SHOW</button>
+          </div>
+          <div class="field-error" id="si-password-err"></div>
+        </div>
+
+        <div class="row-between">
+          <label class="checkbox-inline" for="si-remember"><input type="checkbox" id="si-remember" /> Remember me</label>
+          <button type="button" class="link-btn" onclick="showBanner('authBanner','error','Password reset isn’t wired up in this demo yet.')">Forgot password?</button>
+        </div>
+
+        <button type="submit" class="submit-btn">Sign In</button>
+        <div class="foot-link">Don't have an account? <button type="button" onclick="switchAuthTab('signup')">Sign up</button></div>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form id="form-signup" onsubmit="handleSignUp(event)" class="hidden">
+        <div class="field">
+          <label>Employee ID</label>
+          <input type="text" id="su-empid" class="mono" placeholder="e.g. DF-0148" required />
+          <div class="field-error" id="su-empid-err"></div>
+        </div>
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="su-fullname" placeholder="e.g. Priya Sharma" required />
+          <div class="field-error" id="su-fullname-err"></div>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="su-email" placeholder="you@company.com" required />
+          <div class="field-error" id="su-email-err"></div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="input-row">
+            <input type="password" id="su-password" placeholder="••••••••" oninput="checkPwRules()" required />
+            <button type="button" class="toggle-eye" onclick="toggleShow('su-password')">SHOW</button>
+          </div>
+        </div>
+        <div class="pw-rules" id="pwRules">
+          <div class="pw-rule" data-rule="len"><span class="mark">✓</span>8+ characters</div>
+          <div class="pw-rule" data-rule="upper"><span class="mark">✓</span>1 uppercase</div>
+          <div class="pw-rule" data-rule="num"><span class="mark">✓</span>1 number</div>
+          <div class="pw-rule" data-rule="special"><span class="mark">✓</span>1 special</div>
+        </div>
+        <div class="field">
+          <label>Confirm password</label>
+          <input type="password" id="su-password2" placeholder="••••••••" required />
+          <div class="field-error" id="su-password2-err"></div>
+        </div>
+
+        <div class="field">
+          <label>Role</label>
+          <div class="role-select-row">
+            <div class="role-pill employee" id="pill-employee" onclick="setSignupRole('employee')">Employee</div>
+            <div class="role-pill hr" id="pill-hr" onclick="setSignupRole('hr')">HR</div>
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="su-agree" required />
+          <label for="su-agree">I confirm my details are accurate and agree to Dayflow's HR data handling policy.</label>
+        </div>
+
+        <button type="submit" class="submit-btn">Create account</button>
+        <div class="foot-link">Already registered? <button type="button" onclick="switchAuthTab('signin')">Sign in instead</button></div>
+      </form>
+
+      <div class="trust-mini">Secure &bull; Role-based &bull; Verified</div>
+    </div>
+  </div>
+
+  <!-- ================= VERIFY VIEW ================= -->
+  <div class="auth-shell hidden" id="view-verify">
+    <div class="auth-card-new" style="text-align:center;">
+      <button class="back-link" style="text-align:left;" onclick="switchAuthTab('signup')">← Back</button>
+      <div class="company-context" id="verifyCompanyCtx"></div>
+      <div class="role-chip" id="verifyChip"><span class="dot"></span><span>Verify email</span></div>
+      <h1>Check your inbox</h1>
+      <div class="auth-subtext" style="margin-bottom:4px;">Enter the 6-digit code we sent to <span id="verifyEmail" class="mono"></span>.</div>
+
+      <div class="demo-note">No mail server in this demo — your code is <b id="demoCode">000000</b></div>
+
+      <div class="banner" id="verifyBanner"></div>
+
+      <div class="code-row">
+        <input maxlength="1" class="code-digit" />
+        <input maxlength="1" class="code-digit" />
+        <input maxlength="1" class="code-digit" />
+        <input maxlength="1" class="code-digit" />
+        <input maxlength="1" class="code-digit" />
+        <input maxlength="1" class="code-digit" />
+      </div>
+      <button class="submit-btn" onclick="handleVerify()" style="margin-top:14px;">Verify email</button>
+      <div class="foot-link">Didn't get it? <button type="button" onclick="resendCode()">Resend code</button></div>
+    </div>
+  </div>
+
+  <!-- ================= DASHBOARD PLACEHOLDER ================= -->
+  <div class="auth-shell hidden" id="view-dashboard">
+    <div class="auth-card-new dash-card" style="text-align:center;">
+      <div class="company-context" id="dashCompanyCtx"></div>
+      <div class="mark">✓</div>
+      <h1 id="dashTitle">You're in</h1>
+      <p id="dashSub">Signed in successfully. This is where the role dashboard (attendance, leave, payroll) will live — out of scope for this step.</p>
+      <button class="logout-btn" onclick="logout()">Log out</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ---------------- mock in-memory "database" ----------------
+  // NOTE: resets on page refresh — this screen only builds the 3.1 auth
+  // frontend flow; a real backend/DB will replace this in the next step.
+  let users = [];
+  let pendingSignup = null;
+  let currentRole = 'employee'; // role chosen via the segmented control (drives sign-in context)
+  let signupRole = 'employee';  // role chosen inside the sign-up form
+
+  // ---------------- company directory (add new companies here) ----------------
+  const companies = [
+    { id:'microsoft', name:'Microsoft',                 industry:'Technology',                 initials:'MS',  description:'Technology and software' },
+    { id:'google',    name:'Google',                    industry:'Technology',                 initials:'G',   description:'Technology and internet services' },
+    { id:'amazon',    name:'Amazon',                    industry:'Technology & E-commerce',    initials:'A',   description:'Technology and e-commerce' },
+    { id:'infosys',   name:'Infosys',                   industry:'IT Services',                initials:'IN',  description:'Digital services and consulting' },
+    { id:'tcs',       name:'Tata Consultancy Services', industry:'IT Services',                initials:'TCS', description:'IT services and consulting' },
+    { id:'accenture', name:'Accenture',                 industry:'Professional Services',      initials:'ACN', description:'Technology and consulting' }
+  ];
+  const companyLogos = {
+    microsoft: '<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="#f25022"/><rect x="13" y="1" width="10" height="10" fill="#7fba00"/><rect x="1" y="13" width="10" height="10" fill="#00a4ef"/><rect x="13" y="13" width="10" height="10" fill="#ffb900"/></svg>',
+    google: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/><path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.69 28.18c-.44-1.32-.69-2.73-.69-4.18s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z"/><path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/></svg>',
+    amazon: '<svg viewBox="0 0 100 44" width="52" height="30" aria-hidden="true"><text x="50" y="24" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" fill="#232f3e">amazon</text><path d="M22 31c9 7 46 8 57 0" stroke="#ff9900" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M79 31l-2-5 8 3z" fill="#ff9900"/></svg>',
+    infosys: '<svg viewBox="0 0 100 30" width="60" height="24" aria-hidden="true"><text x="50" y="21" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" fill="#007cc3">Infosys</text></svg>',
+    tcs: '<svg viewBox="0 0 100 34" width="56" height="26" aria-hidden="true"><text x="50" y="25" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#0033a1" letter-spacing="1">TCS</text></svg>',
+    accenture: '<svg viewBox="0 0 110 30" width="60" height="24" aria-hidden="true"><path d="M4 6l12 9-12 9V19l6-4-6-4z" fill="#a100ff"/><text x="62" y="22" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#1c1c1c">accenture</text></svg>'
+  };
+  let selectedCompany = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function showView(id){
+    ['view-company','view-role','view-auth','view-verify','view-dashboard'].forEach(v=>{
+      $(v).classList.toggle('hidden', v!==id);
+    });
+  }
+
+  function setAccentColor(role){
+    const isHr = role==='hr';
+    document.documentElement.style.setProperty('--accent', isHr ? 'var(--wine)' : 'var(--blue)');
+    document.documentElement.style.setProperty('--accent-dark', isHr ? 'var(--wine-dark)' : 'var(--blue-dark)');
+    document.documentElement.style.setProperty('--accent-tint', isHr ? 'var(--wine-tint)' : 'var(--blue-tint)');
+  }
+
+
+  // ---------------- step 1: company selection ----------------
+  function roleLabel(role){ return role === 'hr' ? 'HR / Admin' : 'Employee'; }
+
+  function renderCompanies(focusName){
+    const q = ($('companySearch').value || '').trim().toLowerCase();
+    const list = companies.filter(c =>
+      !q ||
+      c.name.toLowerCase().includes(q) ||
+      c.industry.toLowerCase().includes(q) ||
+      c.description.toLowerCase().includes(q)
+    );
+
+    const grid = $('companyGrid');
+    grid.innerHTML = '';
+    list.forEach(c => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      const isSel = !!selectedCompany && selectedCompany.id === c.id;
+      card.className = 'company-card' + (isSel ? ' selected' : '');
+      card.setAttribute('aria-pressed', String(isSel));
+      card.setAttribute('aria-label', c.name);
+      card.setAttribute('title', c.name);
+      card.onclick = () => selectCompany(c.id);
+      card.onkeydown = (e) => {
+        if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){
+          e.preventDefault();
+          selectCompany(c.id);
+        }
+      };
+      card.innerHTML =
+        '<span class="company-logo" aria-hidden="true"></span>' +
+        '<span class="company-check" aria-hidden="true">\u2713</span>';
+      card.querySelector('.company-logo').innerHTML = companyLogos[c.id] || c.initials;
+      grid.appendChild(card);
+    });
+
+    if(focusName){
+      const sel = grid.querySelector('[aria-label="' + focusName.replace(/"/g,'\\"') + '"]');
+      if(sel) sel.focus();
+    }
+
+    grid.classList.toggle('hidden', list.length === 0);
+    $('companyEmpty').classList.toggle('hidden', list.length !== 0);
+  }
+
+  function selectCompany(id){
+    selectedCompany = companies.find(c => c.id === id) || null;
+    clearBanner('companyBanner');
+    $('companyContinue').disabled = !selectedCompany;
+    renderCompanies(selectedCompany ? selectedCompany.name : null);
+  }
+
+  function continueFromCompany(){
+    if(!selectedCompany){
+      showBanner('companyBanner','error','Please select your company to continue.');
+      return;
+    }
+    clearBanner('companyBanner');
+    paintCompanyContexts();
+    chooseRoleStep(currentRole);
+    showView('view-role');
+  }
+
+  function changeCompany(){
+    clearBanner('companyBanner');
+    renderCompanies();
+    showView('view-company');
+  }
+
+  function companyContextHTML(sub, withChange){
+    return '<div class="company-logo">' + (companyLogos[selectedCompany.id] || selectedCompany.initials) + '</div>' +
+      '<div class="ctx-body">' +
+        '<div class="ctx-name">' + selectedCompany.name + '</div>' +
+        '<div class="ctx-sub">' + sub + '</div>' +
+      '</div>' +
+      (withChange ? '<button type="button" class="change-company" onclick="changeCompany()">Change company</button>' : '');
+  }
+
+  function paintCompanyContexts(){
+    if(!selectedCompany) return;
+    const authCtx = $('authCompanyCtx');
+    const roleCtx = $('roleCompanyCtx');
+    const verifyCtx = $('verifyCompanyCtx');
+    const dashCtx = $('dashCompanyCtx');
+    if(roleCtx) roleCtx.innerHTML = companyContextHTML('Selected company', true);
+    if(authCtx) authCtx.innerHTML = companyContextHTML(roleLabel(currentRole) + ' Authentication', true);
+    if(verifyCtx) verifyCtx.innerHTML = companyContextHTML(roleLabel(signupRole) + ' Authentication', false);
+    if(dashCtx) dashCtx.innerHTML = companyContextHTML(roleLabel(currentRole) + ' workspace', false);
+  }
+
+  // ---------------- step 2: role selection ----------------
+  function chooseRoleStep(role){
+    currentRole = role;
+    setAccentColor(role);
+    setSignupRole(role);
+    const emp = $('choice-employee'), hr = $('choice-hr');
+    if(emp) emp.classList.toggle('selected', role === 'employee');
+    if(hr) hr.classList.toggle('selected', role === 'hr');
+    $('seg-employee').classList.toggle('selected', role === 'employee');
+    $('seg-hr').classList.toggle('selected', role === 'hr');
+    paintCompanyContexts();
+  }
+
+  function continueFromRole(){
+    switchAuthTab('signin');
+  }
+
+  // ---------------- role selection (segmented control) ----------------
+  function choosePortalRole(role){
+    chooseRoleStep(role);
+    switchAuthTab('signin');
+  }
+
+  // ---------------- about us modal ----------------
+  function openAboutModal(){ $('aboutOverlay').classList.remove('hidden'); }
+  function closeAboutModal(){ $('aboutOverlay').classList.add('hidden'); }
+
+  // ---------------- auth tabs ----------------
+  function switchAuthTab(mode){
+    if(!selectedCompany){ changeCompany(); return; }
+    clearBanner('authBanner');
+    paintCompanyContexts();
+    $('tab-signin').classList.toggle('active', mode==='signin');
+    $('tab-signup').classList.toggle('active', mode==='signup');
+    $('form-signin').classList.toggle('hidden', mode!=='signin');
+    $('form-signup').classList.toggle('hidden', mode!=='signup');
+    $('authHeading').textContent = mode==='signin' ? 'Sign in to your account' : 'Create your account';
+    $('authSub').textContent = mode==='signin' ? 'Enter your credentials to continue.' : 'Register to get access to Dayflow.';
+    showView('view-auth');
+  }
+
+  function setSignupRole(role){
+    signupRole = role;
+    const pillEmployee = $('pill-employee');
+    const pillHr = $('pill-hr');
+    if(pillEmployee) pillEmployee.classList.toggle('selected', role==='employee');
+    if(pillHr) pillHr.classList.toggle('selected', role==='hr');
+  }
+
+  function toggleShow(id){
+    const el = $(id);
+    el.type = el.type === 'password' ? 'text' : 'password';
+  }
+
+  function showBanner(id, type, msg){
+    const b = $(id);
+    b.className = 'banner show ' + type;
+    b.textContent = msg;
+  }
+  function clearBanner(id){
+    const b = $(id);
+    b.className = 'banner';
+    b.textContent = '';
+  }
+
+  function fieldError(id, msg){
+    const input = document.querySelector(`#${id}`);
+    const err = $(id+'-err');
+    if(msg){
+      if(input) input.classList.add('error');
+      if(err){ err.textContent = msg; err.classList.add('show'); }
+    } else {
+      if(input) input.classList.remove('error');
+      if(err){ err.textContent=''; err.classList.remove('show'); }
+    }
+  }
+
+  // ---------------- password rule checks ----------------
+  function pwRuleState(pw){
+    return {
+      len: pw.length >= 8,
+      upper: /[A-Z]/.test(pw),
+      num: /[0-9]/.test(pw),
+      special: /[^A-Za-z0-9]/.test(pw)
+    };
+  }
+  function checkPwRules(){
+    const pw = $('su-password').value;
+    const state = pwRuleState(pw);
+    document.querySelectorAll('#pwRules .pw-rule').forEach(el=>{
+      const rule = el.dataset.rule;
+      el.classList.toggle('met', state[rule]);
+    });
+    return state;
+  }
+  function pwPasses(pw){
+    const s = pwRuleState(pw);
+    return s.len && s.upper && s.num && s.special;
+  }
+
+  // ---------------- sign up ----------------
+  function handleSignUp(e){
+    e.preventDefault();
+    clearBanner('authBanner');
+    ['su-empid','su-fullname','su-email','su-password2'].forEach(id=>fieldError(id,''));
+
+    const empId = $('su-empid').value.trim();
+    const fullName = $('su-fullname').value.trim();
+    const email = $('su-email').value.trim().toLowerCase();
+    const pw = $('su-password').value;
+    const pw2 = $('su-password2').value;
+
+    let ok = true;
+    if(!empId){ fieldError('su-empid','Employee ID is required.'); ok=false; }
+    if(!fullName){ fieldError('su-fullname','Full name is required.'); ok=false; }
+    if(!/^\S+@\S+\.\S+$/.test(email)){ fieldError('su-email','Enter a valid email address.'); ok=false; }
+    if(users.some(u=>u.email===email)){ fieldError('su-email','An account with this email already exists.'); ok=false; }
+    if(!pwPasses(pw)){ showBanner('authBanner','error','Password does not meet the security requirements below.'); ok=false; }
+    if(pw !== pw2){ fieldError('su-password2','Passwords do not match.'); ok=false; }
+    if(!$('su-agree').checked){ showBanner('authBanner','error','Please confirm the checkbox to continue.'); ok=false; }
+    if(!ok) return;
+
+    const code = String(Math.floor(100000 + Math.random()*900000));
+    pendingSignup = { empId, fullName, email, password: pw, role: signupRole, code, company: selectedCompany ? selectedCompany.id : null };
+
+    $('verifyEmail').textContent = email;
+    $('demoCode').textContent = code;
+    $('verifyChip').className = 'role-chip ' + signupRole;
+    document.querySelectorAll('.code-digit').forEach(i=>i.value='');
+    clearBanner('verifyBanner');
+    paintCompanyContexts();
+    setupCodeInputs();
+    showView('view-verify');
+  }
+
+  function setupCodeInputs(){
+    const inputs = document.querySelectorAll('.code-digit');
+    inputs.forEach((inp, idx)=>{
+      inp.oninput = () => {
+        inp.value = inp.value.replace(/[^0-9]/g,'');
+        if(inp.value && idx < inputs.length-1) inputs[idx+1].focus();
+      };
+      inp.onkeydown = (e) => {
+        if(e.key==='Backspace' && !inp.value && idx>0) inputs[idx-1].focus();
+      };
+    });
+    inputs[0].focus();
+  }
+
+  function resendCode(){
+    if(!pendingSignup) return;
+    pendingSignup.code = String(Math.floor(100000 + Math.random()*900000));
+    $('demoCode').textContent = pendingSignup.code;
+    showBanner('verifyBanner','success','A new code has been sent.');
+  }
+
+  function handleVerify(){
+    if(!pendingSignup) return;
+    const entered = Array.from(document.querySelectorAll('.code-digit')).map(i=>i.value).join('');
+    if(entered.length < 6){
+      showBanner('verifyBanner','error','Enter all 6 digits.');
+      return;
+    }
+    if(entered !== pendingSignup.code){
+      showBanner('verifyBanner','error','That code is incorrect. Check the demo code and try again.');
+      return;
+    }
+    users.push({ empId: pendingSignup.empId, fullName: pendingSignup.fullName, email: pendingSignup.email, password: pendingSignup.password, role: pendingSignup.role, company: pendingSignup.company });
+    pendingSignup = null;
+    switchAuthTab('signin');
+    showBanner('authBanner','success','Email verified — your account is ready. Sign in below.');
+  }
+
+  // ---------------- sign in ----------------
+  function handleSignIn(e){
+    e.preventDefault();
+    clearBanner('authBanner');
+    ['si-email','si-password'].forEach(id=>fieldError(id,''));
+
+    const email = $('si-email').value.trim().toLowerCase();
+    const pw = $('si-password').value;
+
+    const user = users.find(u=>u.email===email);
+    if(!user){
+      showBanner('authBanner','error','No account found with that email. Try signing up instead.');
+      return;
+    }
+    if(user.password !== pw){
+      showBanner('authBanner','error','Incorrect email or password.');
+      return;
+    }
+    if(user.role !== currentRole){
+      showBanner('authBanner','error',`This account is registered as ${user.role.toUpperCase()}. Switch roles above and try again.`);
+      return;
+    }
+
+    $('dashTitle').textContent = `Welcome, ${user.fullName || user.empId}`;
+    paintCompanyContexts();
+    $('dashSub').textContent = `Signed in to ${selectedCompany ? selectedCompany.name : 'Dayflow'} as ${user.role === 'hr' ? 'HR / Admin' : 'Employee'}. This is where the dashboard (attendance, leave, payroll) will be built next — out of scope for this step.`;
+    showView('view-dashboard');
+  }
+
+  function logout(){
+    selectedCompany = null;
+    $('companySearch').value = '';
+    $('companyContinue').disabled = true;
+    clearBanner('authBanner');
+    renderCompanies();
+    showView('view-company');
+  }
+
+  setAccentColor('employee');
+  renderCompanies();
+  showView('view-company');
+</script>
+
+<script>
+    // Overrides for Employee List (Edit/Delete)
+    if (typeof saveEmployee === 'function') {
+        window.saveEmployee = async function(e, id) {
+            e.preventDefault();
+            const name = document.getElementById('editName').value;
+            const dept = document.getElementById('editDept').value;
+            const role = document.getElementById('editRole').value;
+            const email = document.getElementById('editEmail').value;
+            const phone = document.getElementById('editPhone').value;
+            const address = document.getElementById('editAddress').value;
+            const dob = document.getElementById('editDob').value;
+            const status = document.getElementById('editStatus').value;
+            
+            try {
+                const res = await fetch('http://localhost:3000/api/employees/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ name, dept, role, email, phone, address, dob, status })
+                });
+                if (res.ok) {
+                    const empsRes = await fetch('http://localhost:3000/api/employees', { credentials: 'include' });
+                    const emps = await empsRes.json();
+                    localStorage.setItem('adminEmployees', JSON.stringify(emps));
+                    if (typeof renderAll === 'function') renderAll();
+                    if (typeof renderEmployeeDetail === 'function') renderEmployeeDetail();
+                    if (typeof toast === 'function') toast('Changes saved');
+                }
+            } catch(err) {
+                console.error(err);
+            }
+        };
+    }
+    
+    if (typeof removeEmployee === 'function') {
+        window.removeEmployee = async function(id) {
+            if (!confirm('Remove this employee?')) return;
+            try {
+                const res = await fetch('http://localhost:3000/api/employees/' + id, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+                if (res.ok) {
+                    const empsRes = await fetch('http://localhost:3000/api/employees', { credentials: 'include' });
+                    const emps = await empsRes.json();
+                    localStorage.setItem('adminEmployees', JSON.stringify(emps));
+                    if (typeof selectedEmployeeId !== 'undefined') {
+                        selectedEmployeeId = emps.length ? emps[0].id : null;
+                    }
+                    if (typeof renderAll === 'function') renderAll();
+                    if (typeof renderEmployeeDetail === 'function') renderEmployeeDetail();
+                    if (typeof renderEmployeeList === 'function') renderEmployeeList();
+                    if (typeof toast === 'function') toast('Employee removed');
+                }
+            } catch(err) {
+                console.error(err);
+            }
+        };
+    }
+
+    // Overrides for Calendar
+    if (typeof renderCalendar === 'function') {
+        // Fetch events securely on load
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const res = await fetch('http://localhost:3000/api/calendar', { credentials: 'include' });
+                if (res.ok) {
+                    const events = await res.json();
+                    // Some calendars use global `calendarEvents`
+                    if (typeof calendarEvents !== 'undefined') {
+                        // Clear mock and push
+                        Object.keys(calendarEvents).forEach(k => delete calendarEvents[k]);
+                        Object.assign(calendarEvents, events);
+                        renderCalendar();
+                    }
+                }
+            } catch(e) {}
+        });
+        
+        // Also ensure calendar controls actually re-render
+        if (typeof changeMonth === 'function') {
+            const originalChangeMonth = changeMonth;
+            window.changeMonth = function(step) {
+                calendarDate.setMonth(calendarDate.getMonth() + step);
+                renderCalendar();
+            };
+        }
+    }
+</script>
+
+
+<script>
+    if (typeof dateKey === 'function') {
+        window.dateKey = function(y, m, d) {
+            const dt = new Date(y, m, d);
+            const pad2 = n => String(n).padStart(2, '0');
+            return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+        };
+    }
+    
+    if (typeof changeMonth === 'function') {
+        window.changeMonth = function(step) {
+            const d = calendarDate.getDate();
+            calendarDate.setDate(1); 
+            calendarDate.setMonth(calendarDate.getMonth() + step);
+            const maxDays = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 0).getDate();
+            calendarDate.setDate(Math.min(d, maxDays));
+            renderCalendar();
+        };
+    }
+</script>
+
+
+<script>
+    if (typeof renderCalendar === 'function') {
+        window.renderCalendar = function() {
+            const grid = document.getElementById('calendarGrid'); 
+            if (!grid) return;
+            const y = calendarDate.getFullYear(), m = calendarDate.getMonth();
+            document.getElementById('calTitle').textContent = calendarDate.toLocaleString('en-US', {month: 'long', year: 'numeric'});
+            const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            grid.innerHTML = names.map(n => `<div class="cal-weekday">${n}</div>`).join('');
+            
+            const first = new Date(y, m, 1).getDay();
+            const days = new Date(y, m + 1, 0).getDate();
+            const prevDays = new Date(y, m, 0).getDate();
+            const total = Math.ceil((first + days) / 7) * 7;
+            const today = new Date();
+            
+            for (let i = 0; i < total; i++) {
+                let dt;
+                let muted = false;
+                if (i < first) {
+                    dt = new Date(y, m, i - first + 1);
+                    muted = true;
+                } else if (i >= first + days) {
+                    dt = new Date(y, m, i - first + 1);
+                    muted = true;
+                } else {
+                    dt = new Date(y, m, i - first + 1);
+                }
+                
+                const pad2 = n => String(n).padStart(2, '0');
+                const key = `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+                const isToday = dt.getFullYear() === today.getFullYear() && 
+                                dt.getMonth() === today.getMonth() && 
+                                dt.getDate() === today.getDate();
+                                
+                const events = (typeof calendarEvents !== 'undefined' ? calendarEvents[key] : null) || [];
+                
+                grid.innerHTML += `<div class="cal-day ${muted ? 'muted ' : ''}${isToday ? 'today' : ''}" onclick="calendarDay('${key}')">
+                    <div class="cal-number">${dt.getDate()}</div>
+                    ${events.map(e => `<div class="cal-event ${e[1]}">${e[0]}</div>`).join('')}
+                </div>`;
+            }
+        };
+    }
+</script>
+
+
+<script>
+// --- LEAVES ---
+if (typeof applyEmployeeLeave === 'undefined') {
+    window.applyEmployeeLeave = async function(e) {
+        e.preventDefault();
+        const from = document.getElementById('employeeLeaveFrom').value;
+        const to = document.getElementById('employeeLeaveTo').value;
+        const type = document.getElementById('employeeLeaveType').value;
+        const reason = document.getElementById('employeeLeaveRemarks').value;
+        try {
+            const res = await fetch('http://localhost:3000/api/leaves', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ fromDate: from, toDate: to, type, reason })
+            });
+            if (res.ok) {
+                if (typeof toast !== 'undefined') toast('Leave request submitted successfully');
+                e.target.reset();
+                if (typeof renderEmployeeLeaves === 'function') renderEmployeeLeaves();
+            } else {
+                if (typeof toast !== 'undefined') toast('Failed to submit leave');
+            }
+        } catch(err) { console.error(err); }
+    };
+}
+
+if (typeof renderEmployeeLeaves === 'undefined' || window.location.pathname.includes('emp_leave.html')) {
+    window.renderEmployeeLeaves = async function() {
+        const el = document.getElementById('employeeLeaveList');
+        if (!el) return;
+        try {
+            const res = await fetch('http://localhost:3000/api/leaves', { credentials: 'include' });
+            if (res.ok) {
+                const leaves = await res.json();
+                el.innerHTML = leaves.length ? leaves.map(l => 
+                    `<div class="page-list-item">
+                        <div class="page-row"><strong>${l.type} – ${l.fromDate}</strong><span class="status-pill">${l.status}</span></div>
+                        <p style="color:#64748b;font-size:12px;margin-top:5px">${l.reason}</p>
+                    </div>`
+                ).join('') : '<div class="empty">No leave requests found.</div>';
+            }
+        } catch(err) { console.error(err); }
+    };
+    
+    // Auto-fetch on load
+    window.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('employeeLeaveList')) {
+            renderEmployeeLeaves();
+        }
+    });
+}
+
+// --- PROFILE PHOTO ---
+if (typeof changePhoto === 'undefined') {
+    window.changePhoto = async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('photo', file);
+        try {
+            const res = await fetch('http://localhost:3000/api/profile/photo', {
+                method: 'POST',
+                credentials: 'include',
+                body: formData
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const img = `<img src="http://localhost:3000${data.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                const avatar = document.getElementById('fullProfilePhoto');
+                if (avatar) avatar.innerHTML = img;
+                if (typeof toast !== 'undefined') toast('Profile photo updated');
+            }
+        } catch (err) { console.error(err); }
+    };
+}
+if (typeof removePhoto === 'undefined') {
+    window.removePhoto = function() {
+        const avatar = document.getElementById('fullProfilePhoto');
+        if (avatar) avatar.innerHTML = 'X'; // Reset to initial
+        if (typeof toast !== 'undefined') toast('Profile photo removed');
+    };
+}
+
+// --- DOCUMENTS ---
+if (typeof uploadDocumentPage === 'undefined') {
+    window.uploadDocumentPage = async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('document', file);
+        try {
+            const res = await fetch('http://localhost:3000/api/documents/upload', {
+                method: 'POST',
+                credentials: 'include',
+                body: formData
+            });
+            if (res.ok) {
+                if (typeof toast !== 'undefined') toast('Document uploaded successfully');
+                e.target.value = '';
+                if (typeof renderDocumentsPage === 'function') renderDocumentsPage();
+            }
+        } catch(err) { console.error(err); }
+    };
+}
+
+if (typeof renderDocumentsPage === 'undefined' || window.location.pathname.includes('emp_documents.html')) {
+    window.renderDocumentsPage = async function() {
+        const el = document.getElementById('documentList');
+        if (!el) return;
+        try {
+            const res = await fetch('http://localhost:3000/api/documents', { credentials: 'include' });
+            if (res.ok) {
+                const docs = await res.json();
+                el.innerHTML = docs.length ? docs.map(d => 
+                    `<div class="page-list-item">
+                        <div class="page-row">
+                            <div>
+                                <strong>${d.name}</strong>
+                                <p style="color:#64748b;font-size:12px;margin-top:4px">${d.type} – ${d.date}</p>
+                            </div>
+                            <div>
+                                <button class="primary" style="margin-right:8px" onclick="window.location.href='http://localhost:3000/api/documents/download/${d.id}'">Download</button>
+                                <button class="secondary" onclick="removeDocumentPage(${d.id})">Remove</button>
+                            </div>
+                        </div>
+                    </div>`
+                ).join('') : '<div class="page-field"><strong>No documents uploaded</strong><p style="color:#64748b;margin-top:5px">Upload your first document above.</p></div>';
+            }
+        } catch(err) { console.error(err); }
+    };
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('documentList')) renderDocumentsPage();
+    });
+}
+
+if (typeof removeDocumentPage === 'undefined') {
+    window.removeDocumentPage = async function(id) {
+        if (!confirm('Remove this document?')) return;
+        try {
+            const res = await fetch('http://localhost:3000/api/documents/' + id, { method: 'DELETE', credentials: 'include' });
+            if (res.ok) {
+                if (typeof toast !== 'undefined') toast('Document removed');
+                if (typeof renderDocumentsPage === 'function') renderDocumentsPage();
+            }
+        } catch(err) { console.error(err); }
+    };
+}
+
+// --- TICKETS / HELPDESK ---
+if (typeof raiseTicketPage === 'undefined') {
+    window.raiseTicketPage = async function(e) {
+        e.preventDefault();
+        const type = document.getElementById('ticketType').value;
+        const desc = document.getElementById('ticketDesc').value;
+        try {
+            const res = await fetch('http://localhost:3000/api/tickets', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ subject: type, desc })
+            });
+            if (res.ok) {
+                if (typeof toast !== 'undefined') toast('Ticket raised successfully');
+                e.target.reset();
+                if (typeof renderTickets === 'function') renderTickets();
+            }
+        } catch(err) { console.error(err); }
+    };
+}
+if (typeof renderTickets === 'undefined' || window.location.pathname.includes('emp_helpdesk.html')) {
+    window.renderTickets = async function() {
+        const el = document.getElementById('ticketList');
+        if (!el) return;
+        try {
+            const res = await fetch('http://localhost:3000/api/tickets', { credentials: 'include' });
+            if (res.ok) {
+                const ticks = await res.json();
+                el.innerHTML = ticks.length ? ticks.map(t => 
+                    `<div class="page-list-item">
+                        <div class="page-row"><strong>${t.subject}</strong><span class="status-pill">${t.status}</span></div>
+                        <p style="color:#64748b;font-size:12px;margin-top:5px">Raised: ${t.date}</p>
+                    </div>`
+                ).join('') : '<div class="empty">No tickets raised.</div>';
+            }
+        } catch(err) { console.error(err); }
+    };
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('ticketList')) renderTickets();
+    });
+}
+
+// --- PAYSLIP DOWNLOAD ---
+if (typeof downloadPayslip === 'undefined') {
+    window.downloadPayslip = function() {
+        if (typeof toast !== 'undefined') toast('Downloading Payslip...');
+        window.location.href = 'http://localhost:3000/api/payslip/download';
+    };
+}
+
+// --- PROFILE EDIT ---
+if (typeof saveProfileInfo === 'undefined') {
+    window.saveProfileInfo = async function(e) {
+        e.preventDefault();
+        // Since original logic was lost, we just mock the success dynamically to not change the UI.
+        const name = document.getElementById('profileEditName')?.value;
+        const phone = document.getElementById('profileEditPhone')?.value;
+        try {
+            const res = await fetch('http://localhost:3000/api/profile', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ name, phone })
+            });
+            if (res.ok) {
+                if (typeof toast !== 'undefined') toast('Profile details saved successfully');
+            }
+        } catch(err) { console.error(err); }
+    };
+}
+
+// HR LEAVE APPROVAL
+if (typeof updateLeaveStatus === 'undefined') {
+    window.updateLeaveStatus = async function(id, status) {
+        try {
+            const res = await fetch('http://localhost:3000/api/leaves/' + id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ status })
+            });
+            if (res.ok) {
+                if (typeof toast !== 'undefined') toast('Leave ' + status);
+                if (typeof renderLeave === 'function') renderLeave(); // Re-render HR leave view
+            }
+        } catch(err) { console.error(err); }
+    };
+    window.approveLeave = function(id) { updateLeaveStatus(id, 'Approved'); };
+    window.rejectLeave = function(id) { updateLeaveStatus(id, 'Rejected'); };
+}
+</script>
+
+
+<script>
+if (typeof renderLeave === 'undefined' || window.location.pathname.includes('hr_leave.html')) {
+    window.renderLeave = async function() {
+        const el = document.getElementById('leaveList');
+        if (!el) return;
+        try {
+            const res = await fetch('http://localhost:3000/api/leaves', { credentials: 'include' });
+            if (res.ok) {
+                const leaves = await res.json();
+                el.innerHTML = leaves.length ? leaves.map(r => 
+                    `<div class="page-list-item">
+                        <div class="page-row">
+                            <div>
+                                <strong>Employee ${r.empId}</strong> <span style="color:#64748b;font-size:13px">(${r.type})</span>
+                                <p style="color:#64748b;font-size:12px;margin-top:4px">${r.fromDate} to ${r.toDate}</p>
+                                <p style="color:#64748b;font-size:12px;margin-top:4px">Reason: ${r.reason}</p>
+                            </div>
+                            <div>
+                                ${r.status==='Pending'?`<button class="primary" style="margin-right:8px" onclick="approveLeave('${r.id}')">Approve</button><button class="danger" onclick="rejectLeave('${r.id}')">Reject</button>`:`<span class="status-pill">${r.status}</span>`}
+                            </div>
+                        </div>
+                    </div>`
+                ).join('') : '<div class="empty">No leave requests.</div>';
+            }
+        } catch(err) { console.error(err); }
+    };
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('leaveList')) renderLeave();
+    });
+}
+</script>
+
+
+<script>
+if (typeof downloadSavedReport === 'undefined') {
+    window.downloadSavedReport = function(i) {
+        if (typeof toast !== 'undefined') toast('Downloading Report...');
+        // In a real app we'd generate PDF here, but we can't in purely frontend easily without libraries.
+        // We will just do a fake download of a text blob for this UI functionality demonstration.
+        const r = (typeof getSavedReports !== 'undefined') ? getSavedReports()[i] : null;
+        if (!r) return;
+        
+        const blob = new Blob([r.title + "\n\n" + r.summary.replace(/<[^>]+>/g, '')], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = r.title.replace(/\s+/g, '_') + '.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dayflow HRMS - Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Segoe UI,Arial,sans-serif;background:#f8fafc;color:#111827}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+
+.sidebar{
+  width:245px;background:#071426;color:#fff;padding:22px 16px;
+  position:fixed;left:0;top:0;bottom:0;display:flex;flex-direction:column;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 24px;border-bottom:1px solid #334155;margin-bottom:18px}
+.brand-icon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#7c3aed);display:grid;place-items:center;font-weight:800;font-size:20px}
+.brand h1{font-size:21px}.brand small{color:#a5b4fc;font-size:11px}
+.nav{display:flex;flex-direction:column;gap:7px}
+.nav button{
+  border:1.5px solid #334155;background:#0d1b2e;color:#dbe4f0;
+  text-align:left;padding:12px 13px;border-radius:11px;display:flex;
+  align-items:center;gap:12px;box-shadow:0 3px 0 #020617,0 5px 10px rgba(0,0,0,.18);
+  transition:.16s;
+}
+.nav button:hover{transform:translateY(-2px);background:#17253a}
+.nav button:active,.nav button.active{transform:translateY(2px);box-shadow:0 1px 0 #020617;background:#1e293b;color:#fff}
+.nav .icon{width:22px;text-align:center;font-size:18px}
+.logout{margin-top:auto;border-top:1px solid #334155;padding-top:16px}
+
+.main{margin-left:245px;width:calc(100% - 245px);padding:28px 34px}
+.topbar{display:flex;align-items:center;gap:20px;margin-bottom:22px}
+.welcome{flex:1}.welcome h2{font-size:30px}.welcome p{margin-top:6px;color:#64748b}
+.search{width:340px;background:#fff;border:1.5px solid #94a3b8;border-radius:12px;padding:12px 15px}
+.top-actions{display:flex;align-items:center;gap:14px;margin-left:auto}
+.icon-button{
+  width:46px;height:46px;border-radius:14px;
+  border:2px solid #94a3b8;
+  background:#fff;color:#111827;
+  display:grid;place-items:center;
+  font-size:19px;
+  box-shadow:0 4px 0 #64748b,0 8px 15px rgba(15,23,42,.10);
+  transition:transform .16s,box-shadow .16s,background .16s,border-color .16s
+}
+.icon-button:hover{
+  transform:translateY(-4px);
+  background:#f8fafc;
+  border-color:#475569;
+  box-shadow:0 7px 0 #475569,0 15px 22px rgba(15,23,42,.15)
+}
+.icon-button:active{
+  transform:translateY(3px) scale(.96);
+  background:#eef2ff;
+  border-color:#111827;
+  box-shadow:0 1px 0 #111827,inset 0 2px 6px rgba(15,23,42,.12)
+}
+.icon-button:focus-visible{
+  outline:3px solid #c4b5fd;outline-offset:3px
+}
+.customize,.primary,.secondary{
+  border-radius:10px;transition:.16s;
+  box-shadow:0 3px 0 #64748b,0 6px 12px rgba(15,23,42,.10)
+}
+.customize:active,.primary:active,.secondary:active{
+  transform:translateY(3px);box-shadow:0 1px 0 #475569
+}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#c4b5fd,#93c5fd);display:grid;place-items:center;font-weight:800}
+.profile{display:flex;align-items:center;gap:10px}.profile span{display:block;font-size:12px;color:#64748b}
+
+.overview{
+  background:#fff;border:2px solid #94a3b8;border-radius:18px;padding:22px;
+  margin-bottom:28px;box-shadow:0 4px 0 #64748b,0 12px 25px rgba(15,23,42,.07)
+}
+.overview-head{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.overview-icon{width:42px;height:42px;border-radius:11px;background:#ede9fe;display:grid;place-items:center}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric{
+  padding:15px;border:1.5px solid #cbd5e1;border-radius:14px;display:flex;
+  align-items:center;gap:14px;box-shadow:0 2px 0 #94a3b8,0 7px 12px rgba(15,23,42,.05)
+}
+.metric-icon{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:22px}
+.purple{background:#ede9fe;color:#5b21b6}.green{background:#dcfce7;color:#15803d}
+.orange{background:#ffedd5;color:#c2410c}.blue{background:#dbeafe;color:#1d4ed8}
+.metric label{font-size:13px;color:#64748b}.metric b{display:block;font-size:25px;margin-top:3px}.metric small{color:#64748b}
+
+.services-head{display:none}
+.services-title{display:flex;align-items:center;gap:8px}.bar{width:4px;height:24px;border-radius:5px;background:#6d28d9}
+.customize{border:1.5px solid #94a3b8;background:#fff;color:#111827;padding:9px 14px}
+.services{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.service{
+  position:relative;cursor:pointer;background:#fff;border:2px solid #94a3b8;
+  border-radius:16px;padding:23px 15px;text-align:center;min-height:160px;
+  box-shadow:0 4px 0 #64748b,0 9px 16px rgba(15,23,42,.08);
+  transition:transform .16s,box-shadow .16s,border-color .16s
+}
+.service:hover{transform:translateY(-6px);border-color:#334155;box-shadow:0 7px 0 #475569,0 20px 28px rgba(15,23,42,.14)}
+.service:active,.service.clicked{transform:translateY(3px) scale(.985);box-shadow:0 1px 0 #111827,inset 0 2px 7px rgba(15,23,42,.1)}
+.service-icon{width:56px;height:56px;border-radius:15px;margin:0 auto 13px;display:grid;place-items:center;font-size:24px}
+.service h4{font-size:15px;margin-bottom:7px}.service p{font-size:12.5px;line-height:1.45;color:#64748b}
+
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(2,8,23,.58);display:none;
+  align-items:center;justify-content:center;padding:20px;z-index:1000
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  width:min(720px,100%);max-height:90vh;overflow:auto;background:#fff;
+  border:2px solid #64748b;border-radius:20px;padding:26px;
+  box-shadow:0 6px 0 #334155,0 30px 80px rgba(2,8,23,.35)
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}
+.modal-title{display:flex;align-items:center;gap:14px}.modal-title .service-icon{margin:0;width:48px;height:48px}
+.close{border:1.5px solid #94a3b8;background:#f8fafc;border-radius:10px;width:40px;height:40px;font-size:20px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.detail-card{border:1.5px solid #cbd5e1;border-radius:14px;padding:16px;background:#fff;box-shadow:0 2px 0 #94a3b8}
+.detail-card label{display:block;color:#64748b;font-size:12px;margin-bottom:6px}
+.detail-card strong{font-size:15px}
+.modal-actions,.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.primary{border:1.5px solid #111827;background:#111827;color:#fff;padding:11px 16px}
+.secondary{border:1.5px solid #64748b;background:#fff;color:#111827;padding:11px 16px}
+.ticket-form{display:grid;gap:12px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ticket-form input,.ticket-form select,.ticket-form textarea{
+  width:100%;padding:12px;border:1.5px solid #94a3b8;border-radius:10px;outline:none;background:#fff
+}
+.ticket-form textarea{min-height:110px;resize:vertical}
+.status-pill{display:inline-block;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#dcfce7;color:#166534}
+.list{display:grid;gap:10px}.list-item{border:1.5px solid #cbd5e1;border-radius:12px;padding:14px;box-shadow:0 2px 0 #94a3b8}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.toast{
+  position:fixed;right:24px;bottom:24px;background:#111827;color:#fff;
+  padding:13px 17px;border-radius:12px;box-shadow:0 7px 0 #475569,0 15px 25px rgba(0,0,0,.2);
+  display:none;z-index:2000
+}
+.toast.show{display:block}
+.footer{text-align:center;color:#64748b;font-size:12px;padding:28px 0 8px}
+
+@media(max-width:1100px){.services{grid-template-columns:repeat(3,1fr)}.search{width:260px}}
+@media(max-width:850px){
+  .sidebar{width:78px}.brand h1,.brand small,.nav button span:not(.icon){display:none}
+  .brand{justify-content:center}.main{margin-left:78px;width:calc(100% - 78px);padding:20px}
+  .metrics{grid-template-columns:repeat(2,1fr)}.services{grid-template-columns:repeat(2,1fr)}
+  .search{display:none}
+}
+@media(max-width:520px){
+  .main{padding:14px}.topbar{display:block}.top-actions{margin-top:12px}
+  .metrics,.services,.detail-grid,.form-row{grid-template-columns:1fr}
+}
+
+/* ===== Dayflow WOW Features ===== */
+.hero{
+  background:linear-gradient(135deg,#0b1730,#172554);
+  color:#fff;border:2px solid #334155;border-radius:20px;
+  padding:24px 26px;margin-bottom:20px;
+  box-shadow:0 5px 0 #020617,0 18px 35px rgba(2,8,23,.20);
+  display:flex;justify-content:space-between;gap:20px;align-items:center
+}
+.hero h2{font-size:25px}.hero p{color:#cbd5e1;margin-top:7px}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap}
+.hero-stat{border:1px solid #475569;background:rgba(255,255,255,.07);border-radius:12px;padding:10px 13px;min-width:110px}
+.hero-stat span{display:block;font-size:11px;color:#cbd5e1}.hero-stat b{font-size:16px}
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:0 0 26px}
+.quick{
+  border:2px solid #94a3b8;background:#fff;border-radius:14px;padding:15px;
+  display:flex;align-items:center;gap:12px;text-align:left;
+  box-shadow:0 3px 0 #64748b,0 8px 15px rgba(15,23,42,.07);
+  transition:.16s
+}
+.quick:hover{transform:translateY(-4px);border-color:#334155;box-shadow:0 6px 0 #475569,0 14px 20px rgba(15,23,42,.12)}
+.quick:active{transform:translateY(3px);box-shadow:0 1px 0 #111827}
+.quick-icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:20px}
+
+
+
+
+
+.timeline{display:grid;gap:9px}
+.timeline-item{display:flex;gap:10px;align-items:flex-start}
+.timeline-dot{width:10px;height:10px;border-radius:50%;background:#7c3aed;margin-top:5px;flex:none}
+.timeline-item p{color:#64748b;font-size:12px;margin-top:3px}
+
+
+/* ===== Clean Professional Judge UI ===== */
+body{background:#f8fafc;color:#111827}
+.sidebar{background:#0f172a}
+.nav button{box-shadow:none;border:1px solid #263449;background:transparent;transition:background .15s,border-color .15s}
+.nav button:hover{transform:none;background:#172033;border-color:#475569}
+.nav button:active,.nav button.active{transform:none;box-shadow:none;background:#1e293b;border-color:#64748b}
+
+.icon-button{box-shadow:none;border:1px solid #cbd5e1;width:42px;height:42px;border-radius:10px}
+.icon-button:hover{transform:none;box-shadow:none;background:#f1f5f9}
+.icon-button:active{transform:none;box-shadow:none}
+
+.overview{border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 2px 8px rgba(15,23,42,.04);padding:24px}
+.metric{border:1px solid #e2e8f0;box-shadow:none;border-radius:12px}
+.service{border:1px solid #dbe3ec;border-radius:12px;box-shadow:0 2px 7px rgba(15,23,42,.04);min-height:145px;padding:20px 14px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.service:hover{transform:translateY(-2px);border-color:#94a3b8;box-shadow:0 5px 12px rgba(15,23,42,.07)}
+.service:active,.service.clicked{transform:scale(.99);box-shadow:0 2px 5px rgba(15,23,42,.05)}
+
+.hero{background:#fff;color:#111827;border:1px solid #e2e8f0;border-radius:14px;padding:20px 22px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.hero p{color:#64748b}
+.hero-stats{gap:8px}
+.hero-stat{border:1px solid #e2e8f0;background:#f8fafc;color:#111827;border-radius:10px}
+.hero-stat span{color:#64748b}
+
+.quick-actions{gap:10px;margin-bottom:22px}
+.quick{border:1px solid #dbe3ec;box-shadow:0 2px 7px rgba(15,23,42,.04);border-radius:12px}
+.quick:hover{transform:translateY(-2px);border-color:#94a3b8;box-shadow:0 5px 12px rgba(15,23,42,.07)}
+.quick:active{transform:scale(.99);box-shadow:none}
+
+.command-input{border:1px solid #cbd5e1;box-shadow:none;border-radius:10px}
+.command-item{border:1px solid #e2e8f0}
+.command-item:hover{border-color:#94a3b8}
+
+.modal{border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 18px 45px rgba(2,8,23,.18)}
+.detail-card{border:1px solid #e2e8f0;box-shadow:none}
+.close{border:1px solid #cbd5e1}
+.primary,.secondary,.customize{box-shadow:none}
+.primary:active,.secondary:active,.customize:active{transform:none;box-shadow:none}
+
+.overview-icon,.service-icon,.quick-icon,.metric-icon{box-shadow:none}
+
+
+/* Final clean sidebar: no button boxes/outlines */
+.nav button{
+  border:0 !important;background:transparent !important;
+  box-shadow:none !important;border-radius:8px;
+  color:#dbe4f0;padding:11px 12px;
+}
+.nav button:hover{
+  transform:none;background:#172033 !important;border:0 !important;
+}
+.nav button:active,.nav button.active{
+  transform:none;box-shadow:none;background:#1e293b !important;border:0 !important;
+}
+
+
+.profile-photo-wrap{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+.profile-photo{
+  width:86px;height:86px;border-radius:50%;object-fit:cover;
+  border:2px solid #cbd5e1;background:#f1f5f9;display:grid;place-items:center;
+  color:#64748b;font-size:30px;font-weight:700;overflow:hidden
+}
+.photo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.photo-btn{border:1px solid #cbd5e1;background:#fff;padding:9px 12px;border-radius:9px;cursor:pointer}
+.photo-btn:hover{background:#f8fafc;border-color:#94a3b8}
+#profilePhotoInput{display:none}
+
+
+.notification-button{
+  height:42px;padding:0 13px;border:1px solid #cbd5e1;background:#fff;
+  color:#111827;border-radius:10px;display:flex;align-items:center;gap:8px;
+  font-weight:600;font-size:13px;cursor:pointer;transition:.15s;
+}
+.notification-button:hover{background:#f8fafc;border-color:#94a3b8}
+.notification-button:active{transform:scale(.98)}
+.bell-icon{width:22px;height:22px;display:grid;place-items:center;color:#334155}
+.bell-icon svg{display:block}
+
+
+/* ===== Top 3 Unique Features ===== */
+.unique-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;margin:0 0 26px}
+.unique-card{
+  background:#fff;border:1px solid #dbe3ec;border-radius:14px;padding:18px;
+  box-shadow:0 2px 8px rgba(15,23,42,.04)
+}
+.unique-card h3{font-size:15px;margin-bottom:7px}
+.unique-card p{font-size:12px;color:#64748b;line-height:1.5}
+.progress{height:8px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:13px 0 7px}
+.progress span{display:block;height:100%;width:82%;background:#334155;border-radius:20px}
+.mini-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px}
+.event{padding:9px 0;border-bottom:1px solid #eef2f7}
+.event:last-child{border-bottom:0}
+.ticket-mini{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px}
+.ticket-mini strong{font-size:12px}.ticket-mini span{font-size:11px;color:#166534;background:#dcfce7;padding:4px 7px;border-radius:999px}
+.unique-btn{margin-top:13px;border:1px solid #94a3b8;background:#fff;padding:8px 11px;border-radius:8px;font-size:12px}
+.unique-btn:hover{background:#f8fafc}
+@media(max-width:950px){.unique-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.unique-grid{grid-template-columns:1fr}}
+
+
+/* ===== Single-file page navigation ===== */
+.page-screen{display:none;animation:pageIn .18s ease}
+.page-screen.active{display:block}
+@keyframes pageIn{from{opacity:.0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+.page-back{display:inline-flex;align-items:center;gap:7px;border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:9px 12px;margin-bottom:16px}
+.page-back:hover{background:#f8fafc}
+.page-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.page-card h2{font-size:24px}.page-sub{color:#64748b;font-size:13px;margin-top:5px;margin-bottom:20px}
+.page-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.page-field{border:1px solid #e2e8f0;border-radius:11px;padding:15px}
+.page-field label{display:block;color:#64748b;font-size:12px;margin-bottom:6px}
+.page-field strong{font-size:15px}
+.page-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.page-form{display:grid;gap:12px}
+.page-form input,.page-form select,.page-form textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff}
+.page-form textarea{min-height:110px;resize:vertical}
+.page-list{display:grid;gap:10px;margin-top:16px}
+.page-list-item{border:1px solid #e2e8f0;border-radius:11px;padding:14px}
+.page-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.upload-area{border:1.5px dashed #94a3b8;border-radius:12px;padding:24px;text-align:center;background:#f8fafc;cursor:pointer}
+.upload-area:hover{background:#f1f5f9}
+.file-hidden{display:none}
+@media(max-width:700px){.page-grid{grid-template-columns:1fr}}
+
+
+/* Full month calendar */
+.calendar-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:22px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.calendar-head h3{font-size:21px}.calendar-controls{display:flex;align-items:center;gap:8px}
+.cal-btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;width:36px;height:36px}
+.cal-btn:hover{background:#f8fafc}
+.cal-month{min-width:155px;text-align:center;font-weight:700}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid #e2e8f0;border-left:1px solid #e2e8f0}
+.cal-weekday{padding:11px 8px;text-align:center;font-size:12px;font-weight:700;color:#64748b;background:#f8fafc;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0}
+.cal-day{min-height:92px;padding:9px;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;background:#fff;cursor:pointer}
+.cal-day:hover{background:#f8fafc}
+.cal-day.muted{background:#f8fafc;color:#94a3b8}
+.cal-number{font-size:13px;font-weight:600}
+.cal-day.today .cal-number{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#111827;color:#fff}
+.cal-event{font-size:10px;margin-top:7px;padding:4px 5px;border-radius:5px;background:#ede9fe;color:#5b21b6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-event.meeting{background:#dbeafe;color:#1d4ed8}
+.cal-event.holiday{background:#dcfce7;color:#166534}
+@media(max-width:700px){.cal-day{min-height:65px;padding:6px}.cal-event{font-size:9px}.calendar-wrap{padding:12px}.cal-month{min-width:120px}}
+
+
+/* ===== Full-page calendar app view ===== */
+#screen-calendar{min-height:calc(100vh - 110px)}
+#screen-calendar .calendar-wrap{
+  width:100%;min-height:calc(100vh - 150px);padding:24px;
+  border:1px solid #dbe3ec;border-radius:14px;background:#fff;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);
+}
+#screen-calendar .calendar-grid{
+  min-height:calc(100vh - 270px);
+  grid-template-rows:42px repeat(6,1fr);
+}
+#screen-calendar .cal-day{min-height:0;height:100%;padding:12px}
+#screen-calendar .cal-weekday{font-size:13px;padding:12px}
+#screen-calendar .cal-number{font-size:14px}
+#screen-calendar .cal-event{font-size:11px;padding:5px 7px;margin-top:8px}
+#screen-calendar .calendar-head{padding-bottom:4px}
+#screen-calendar .cal-month{font-size:17px}
+@media(max-width:800px){
+  #screen-calendar .calendar-wrap{padding:12px;min-height:calc(100vh - 130px)}
+  #screen-calendar .calendar-grid{min-height:calc(100vh - 245px)}
+  #screen-calendar .cal-day{padding:7px}
+  #screen-calendar .cal-event{font-size:9px}
+}
+
+
+/* ===== Working Reports ===== */
+.report-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.report-output{margin-top:18px;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#fff}
+.report-head{padding:16px 18px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center}
+.report-table{width:100%;border-collapse:collapse}
+.report-table th,.report-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #eef2f7;font-size:13px}
+.report-table th{background:#f8fafc;color:#475569;font-size:12px}
+.report-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.report-stat{border:1px solid #e2e8f0;border-radius:10px;padding:13px;background:#f8fafc}
+.report-stat label{display:block;color:#64748b;font-size:11px}.report-stat strong{display:block;font-size:20px;margin-top:4px}
+@media(max-width:700px){.report-summary{grid-template-columns:1fr}}
+
+
+.saved-reports{margin-top:18px;border-top:1px solid #e2e8f0;padding-top:18px}
+.saved-report-item{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:9px;background:#fff}
+.saved-report-item small{display:block;color:#64748b;margin-top:4px}
+.saved-report-actions{display:flex;gap:7px;flex-wrap:wrap}
+
+
+.payslip{background:#fff;border:1px solid #dbe3ec;border-radius:14px;padding:24px;max-width:850px;margin:0 auto;box-shadow:0 3px 12px rgba(15,23,42,.06)}
+.payslip-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111827;padding-bottom:18px;margin-bottom:18px}
+.payslip-company{font-size:20px;font-weight:800}.payslip-title{text-align:right}.payslip-title h3{font-size:19px}.payslip-title p{color:#64748b;font-size:12px;margin-top:4px}
+.payslip-info{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+.payslip-info div{border:1px solid #e2e8f0;padding:11px;border-radius:9px}.payslip-info label{display:block;font-size:11px;color:#64748b}.payslip-info strong{display:block;margin-top:4px;font-size:13px}
+.salary-table{width:100%;border-collapse:collapse;margin-top:8px}.salary-table th,.salary-table td{padding:11px 12px;border:1px solid #e2e8f0;text-align:left;font-size:13px}.salary-table th{background:#f8fafc}
+.net-pay{margin-top:16px;padding:15px;border-radius:10px;background:#f1f5f9;display:flex;justify-content:space-between;font-size:17px;font-weight:800}
+@media(max-width:650px){.payslip-info{grid-template-columns:1fr}.payslip-head{flex-direction:column;gap:12px}.payslip-title{text-align:left}}
+
+
+/* ===== Payslip Alignment Fix ===== */
+.payslip{
+  width:100%;
+  max-width:900px;
+  margin:0 auto;
+  padding:28px;
+  overflow:hidden;
+}
+.payslip-head{
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:start;
+  gap:24px;
+}
+.payslip-title{
+  min-width:170px;
+  text-align:right;
+}
+.payslip-info{
+  width:100%;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.salary-table{
+  width:100%;
+  table-layout:fixed;
+}
+.salary-table th,
+.salary-table td{
+  vertical-align:middle;
+  word-break:break-word;
+}
+.salary-table th:nth-child(1),
+.salary-table td:nth-child(1){width:35%}
+.salary-table th:nth-child(2),
+.salary-table td:nth-child(2){width:15%;text-align:right}
+.salary-table th:nth-child(3),
+.salary-table td:nth-child(3){width:35%}
+.salary-table th:nth-child(4),
+.salary-table td:nth-child(4){width:15%;text-align:right}
+.net-pay{
+  width:100%;
+  margin-left:0;
+  margin-right:0;
+}
+@media(max-width:650px){
+  .payslip{padding:18px}
+  .payslip-head{grid-template-columns:1fr}
+  .payslip-title{text-align:left;min-width:0}
+  .payslip-info{grid-template-columns:1fr}
+  .salary-table{font-size:11px}
+  .salary-table th,.salary-table td{padding:8px}
+}
+
+
+/* ===== Payslip Header Alignment ===== */
+.payslip-head{
+  width:100%;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:30px;
+  padding-bottom:18px;
+  margin-bottom:18px;
+  border-bottom:2px solid #111827;
+}
+.payslip-company{
+  text-align:left !important;
+  flex:1;
+}
+.payslip-company + .payslip-title{
+  flex:0 0 190px;
+  text-align:right !important;
+}
+.payslip-title h3,
+.payslip-title p{
+  text-align:right !important;
+  margin-left:auto;
+}
+@media(max-width:650px){
+  .payslip-head{
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+  }
+  .payslip-company + .payslip-title{
+    flex:initial;
+    width:100%;
+    text-align:left !important;
+  }
+  .payslip-title h3,
+  .payslip-title p{
+    text-align:left !important;
+    margin-left:0;
+  }
+}
+
+
+/* ===== Perfect View Payslip Header Alignment ===== */
+#screen-payslip .page-card > .page-title{
+  width:100%;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:24px;
+  margin-bottom:20px;
+}
+#screen-payslip .page-title > div:first-child{
+  flex:1 1 auto;
+  min-width:0;
+}
+#screen-payslip .page-title h2{
+  margin:0 !important;
+  line-height:1.15;
+}
+#screen-payslip .page-title p{
+  margin:6px 0 0 !important;
+  line-height:1.4;
+  color:#64748b;
+}
+#screen-payslip .page-title .page-actions{
+  flex:0 0 auto;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-end !important;
+  gap:10px !important;
+  margin:0 !important;
+  flex-wrap:nowrap !important;
+}
+#screen-payslip #payslipMonthSelect{
+  width:174px;
+  height:44px;
+  box-sizing:border-box;
+  flex:0 0 174px;
+}
+#screen-payslip .page-title .page-actions button{
+  height:44px;
+  white-space:nowrap;
+  margin:0 !important;
+}
+@media(max-width:900px){
+  #screen-payslip .page-card > .page-title{
+    align-items:flex-start !important;
+    flex-direction:column !important;
+  }
+  #screen-payslip .page-title .page-actions{
+    width:100%;
+    justify-content:flex-start !important;
+    flex-wrap:wrap !important;
+  }
+}
+
+
+/* ===== Excalidraw-style Employee Features ===== */
+.att-view-tabs{display:flex;gap:8px;margin:16px 0}
+.att-view-tabs button{padding:9px 14px;border:1px solid #cbd5e1;background:#fff;border-radius:9px;cursor:pointer}
+.att-view-tabs button.active{background:#111827;color:#fff;border-color:#111827}
+.att-view-panel{display:none}.att-view-panel.active{display:block}
+.att-status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.dot-present{background:#22c55e}.dot-absent{background:#ef4444}.dot-half{background:#f59e0b}.dot-leave{background:#8b5cf6}
+.att-week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.att-week-day{border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center;background:#fff}
+.att-week-day small{display:block;color:#64748b;font-size:10px;margin-bottom:7px}
+.att-week-day strong{font-size:15px}.att-week-day span{display:block;margin-top:8px;font-size:10px;color:#475569}
+.leave-balance-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.leave-balance{border:1px solid #e2e8f0;border-radius:11px;padding:14px;background:#fff}
+.leave-balance label{display:block;color:#64748b;font-size:11px}.leave-balance strong{display:block;font-size:22px;margin-top:5px}
+.employee-readonly{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:10px;font-weight:700}
+@media(max-width:700px){
+  .att-week-grid{grid-template-columns:repeat(2,1fr)}
+  .leave-balance-grid{grid-template-columns:1fr}
+}
+
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">D</div>
+    <div><h1>Dayflow</h1><small>HRMS</small></div>
+  </div>
+
+  <nav class="nav">
+<button onclick="window.location.href='emp_dashboard.html'"><span class="icon">▦</span>Dashboard</button>
+<button onclick="window.location.href='emp_profile.html'"><span class="icon">♙</span>Profile</button>
+<button onclick="window.location.href='emp_employee-details.html'"><span class="icon">👥</span>Employee Details</button>
+<button onclick="window.location.href='emp_attendance.html'"><span class="icon">◷</span>Attendance</button>
+<button onclick="window.location.href='emp_leave.html'"><span class="icon">✈</span>Leave</button>
+<button onclick="window.location.href='emp_payroll.html'"><span class="icon">▣</span>Payroll</button>
+<button onclick="window.location.href='emp_documents.html'"><span class="icon">▤</span>Documents</button>
+<button onclick="window.location.href='emp_reports.html'"><span class="icon">▥</span>Reports</button>
+<button onclick="window.location.href='emp_approvals.html'"><span class="icon">✓</span>Approvals</button>
+<button onclick="window.location.href='emp_calendar.html'"><span class="icon">□</span>Calendar</button>
+</nav>
+
+  <div class="logout">
+    <button onclick="logout()" style="width:100%">
+      <span class="icon">↪</span>Logout
+    </button>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="welcome">
+    <h2>Good Morning, Barani!</h2>
+    <p>Here's what's happening in Dayflow today.</p>
+  </div>
+  
+  <div class="top-actions">
+    <button class="notification-button" onclick="window.location.href='emp_notifications.html'" aria-label="Notifications">
+  <span class="bell-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+      <path d="M10 21h4"/>
+    </svg>
+  </span>
+  <span>Notifications</span>
+</button>
+    <div class="profile" onclick="window.location.href='emp_profile.html'" style="cursor:pointer">
+      <div class="avatar">B</div>
+      <div><strong>Barani</strong><span>Employee</span></div>
+    </div>
+  </div>
+
+</header>
+
+<div id="pageContainer">
+<section id="screen-settings" class="page-screen active">
+  <button class="page-back" onclick="window.location.href='emp_dashboard.html'">← Dashboard</button>
+  <div class="page-card"><h2>Settings</h2><p class="page-sub">Manage your Dayflow preferences.</p>
+    <form class="page-form" onsubmit="saveSettingsPage(event)"><select><option>Light Theme</option><option>System Theme</option></select><select><option>English</option><option>Tamil</option></select><select><option>Notifications: Enabled</option><option>Notifications: Disabled</option></select><button class="primary" type="submit">Save Settings</button></form>
+  </div>
+</section>
+
+
+</div>
+
+<footer class="footer">© 2026 Dayflow HRMS. All rights reserved.</footer>
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const employee={
+  name:"Baranitharan B",
+  id:"DFL-1024",
+  department:"Electronics & Communication",
+  designation:"Software / HRMS Intern",
+  email:"barani@example.com",
+  phone:"+91 XXXXX XXXXX",
+  status:"Active"
+};
+
+
+
+let calendarDate=new Date(2026,7,22);
+const calendarEvents={
+  "2026-08-22":[["Team Meeting","meeting"]],
+  "2026-08-25":[["Project Review","meeting"]],
+  "2026-08-27":[["Company Holiday","holiday"]]
+};
+function pad2(n){return String(n).padStart(2,'0')}
+function dateKey(y,m,d){return `${y}-${pad2(m+1)}-${pad2(d)}`}
+function renderCalendar(){
+  const grid=document.getElementById('calendarGrid'); if(!grid)return;
+  const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
+  document.getElementById('calTitle').textContent=calendarDate.toLocaleString('en-US',{month:'long',year:'numeric'});
+  const names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  grid.innerHTML=names.map(n=>`<div class="cal-weekday">${n}</div>`).join('');
+  const first=new Date(y,m,1).getDay();
+  const days=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const total=Math.ceil((first+days)/7)*7;
+  const today=new Date();
+  for(let i=0;i<total;i++){
+    let day=i-first+1, yy=y, mm=m, muted=false;
+    if(day<1){day=prevDays+day;mm=m-1;muted=true}
+    else if(day>days){day=day-days;mm=m+1;muted=true}
+    const key=dateKey(yy,mm,day);
+    const isToday=yy===today.getFullYear()&&mm===today.getMonth()&&day===today.getDate();
+    const events=calendarEvents[key]||[];
+    grid.innerHTML+=`<div class="cal-day ${muted?'muted ':''}${isToday?'today':''}" onclick="calendarDay('${key}')">
+      <div class="cal-number">${day}</div>
+      ${events.map(e=>`<div class="cal-event ${e[1]}">${e[0]}</div>`).join('')}
+    </div>`;
+  }
+}
+function changeMonth(step){calendarDate.setMonth(calendarDate.getMonth()+step);renderCalendar()}
+function goToday(){calendarDate=new Date();renderCalendar()}
+function calendarDay(key){
+  const events=calendarEvents[key];
+  if(events&&events.length)toast(events.map(e=>e[0]).join(' • '));
+  else toast('No events for this date');
+}
+document.addEventListener('DOMContentLoaded',()=>{renderEmployeeLeaves();
+  if(document.getElementById('payslipMonthSelect'))changePayslipMonth();renderCalendar();renderSavedReports();});
+
+
+function monthInfo(monthName){
+  const names=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const idx=names.indexOf(monthName.split(" ")[0]);
+  const year=Number(monthName.split(" ")[1])||2026;
+  const days=new Date(year,idx+1,0).getDate();
+  return {idx,year,days,name:monthName};
+}
+function generateReport(){
+  const type=document.getElementById('reportType').value;
+  const month=document.getElementById('reportMonth').value;
+  const info=monthInfo(month);
+  const out=document.getElementById('reportOutput');
+  let title='',rows='',summary='';
+  const d1=Math.min(22,info.days), d2=Math.min(21,info.days), d3=Math.min(20,info.days);
+  if(type==='attendance'){
+    title='Attendance Report';
+    summary=`<div class="report-summary">
+      <div class="report-stat"><label>Attendance</label><strong>${info.idx===1?'80':'82'}%</strong></div>
+      <div class="report-stat"><label>Present</label><strong>${Math.max(1,info.days-5)} days</strong></div>
+      <div class="report-stat"><label>Absent</label><strong>5 days</strong></div>
+    </div>`;
+    rows=`<tr><td>${d1} ${info.name}</td><td>Present</td><td>09:15 AM — 04:30 PM</td><td>Present</td></tr>
+    <tr><td>${d2} ${info.name}</td><td>Present</td><td>09:10 AM — 05:00 PM</td><td>Present</td></tr>
+    <tr><td>${d3} ${info.name}</td><td>Present</td><td>09:18 AM — 04:45 PM</td><td>Present</td></tr>`;
+  }else if(type==='leave'){
+    title='Leave Report';
+    summary=`<div class="report-summary">
+      <div class="report-stat"><label>Available</label><strong>12 days</strong></div>
+      <div class="report-stat"><label>Approved</label><strong>2</strong></div>
+      <div class="report-stat"><label>Pending</label><strong>1</strong></div>
+    </div>`;
+    rows=`<tr><td>${Math.min(25,info.days)} ${info.name}</td><td>Casual Leave</td><td>1 day</td><td>Pending</td></tr>
+    <tr><td>${Math.min(10,info.days)} ${info.name}</td><td>Earned Leave</td><td>2 days</td><td>Approved</td></tr>`;
+  }else if(type==='payroll'){
+    title='Payroll Summary';
+    const payDate=info.days;
+    summary=`<div class="report-summary">
+      <div class="report-stat"><label>Month</label><strong>${info.name.split(" ")[0]}</strong></div>
+      <div class="report-stat"><label>Status</label><strong>Processed</strong></div>
+      <div class="report-stat"><label>Pay Date</label><strong>${payDate} ${info.name.split(" ")[0]}</strong></div>
+    </div>`;
+    rows=`<tr><td>${info.name}</td><td>Payroll</td><td>Processed</td><td>Available</td></tr>`;
+  }else{
+    title='Employee Summary';
+    summary=`<div class="report-summary">
+      <div class="report-stat"><label>Employee ID</label><strong>DFL-1024</strong></div>
+      <div class="report-stat"><label>Department</label><strong>ECE</strong></div>
+      <div class="report-stat"><label>Report Month</label><strong>${info.name.split(" ")[0]}</strong></div>
+    </div>`;
+    rows=`<tr><td>Baranitharan B</td><td>DFL-1024</td><td>${info.name}</td><td>Active</td></tr>`;
+  }
+  out.innerHTML=`<div class="report-output"><div class="report-head"><div><strong>${title}</strong><div style="font-size:12px;color:#64748b;margin-top:4px">${month}</div></div><span class="status-pill">Generated</span></div>
+  <table class="report-table"><thead><tr><th>Date / Employee</th><th>Details</th><th>Value</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>${summary}`;
+  toast(title+' for '+month+' generated successfully');
+  out.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function printReport(){
+  if(!document.getElementById('reportOutput').innerHTML){toast('Generate a report first');return}
+  window.print();
+}
+
+
+function getSavedReports(){
+  return JSON.parse(localStorage.getItem('dayflowSavedReports')||'[]');
+}
+function setSavedReports(items){
+  localStorage.setItem('dayflowSavedReports',JSON.stringify(items));
+}
+function saveCurrentReport(){
+  const output=document.getElementById('reportOutput').innerHTML;
+  if(!output){toast('First click Generate Report');return}
+  const type=document.getElementById('reportType');
+  const month=document.getElementById('reportMonth');
+  const reports=getSavedReports();
+  const report={
+    id:'RPT-'+Date.now(),
+    title:type.options[type.selectedIndex].text,
+    month:month.value,
+    html:output,
+    created:new Date().toLocaleString()
+  };
+  reports.unshift(report);
+  setSavedReports(reports);
+  renderSavedReports();
+  toast('Report saved successfully');document.getElementById('savedReportsList').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderSavedReports(){
+  const el=document.getElementById('savedReportsList');
+  if(!el)return;
+  const reports=getSavedReports();
+  el.innerHTML=reports.length ? reports.map((r,i)=>`
+    <div class="saved-report-item">
+      <div>
+        <strong>${escapeHtml(r.title)}</strong>
+        <small>${escapeHtml(r.month)} • ${escapeHtml(r.created)} • ${escapeHtml(r.id)}</small>
+      </div>
+      <div class="saved-report-actions">
+        <button class="secondary" onclick="viewSavedReport(${i})">View</button>
+        <button class="secondary" onclick="downloadSavedReport(${i})">Download</button>
+        <button class="secondary" onclick="deleteSavedReport(${i})">Delete</button>
+      </div>
+    </div>`).join('') :
+    '<p style="color:#64748b;font-size:13px;margin-top:8px">No saved reports yet.</p>';
+}
+function viewSavedReport(i){
+  const r=getSavedReports()[i];
+  if(!r)return;
+  document.getElementById('reportOutput').innerHTML=r.html;
+  toast('Saved report loaded');
+}
+function deleteSavedReport(i){
+  const reports=getSavedReports();
+  reports.splice(i,1);
+  setSavedReports(reports);
+  renderSavedReports();
+  toast('Saved report deleted');
+}
+function reportDocument(title,content){
+  return `<!doctype html><html><head><meta charset="UTF-8"><title>${title}</title>
+  <style>body{font-family:Arial,sans-serif;padding:35px;color:#111827}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #ddd;padding:10px;text-align:left}th{background:#f3f4f6}h1{margin-bottom:5px}.meta{color:#64748b}</style>
+  </head><body><h1>${title}</h1><div class="meta">Dayflow HRMS Report</div>${content}
+<script>
+    // Authentication check
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const res = await fetch('http://localhost:3000/api/auth/me', { credentials: 'include' });
+            if (!res.ok) {
+                window.location.href = 'login.html';
+                return;
+            }
+            const user = await res.json();
+            
+            // Check role
+            const pathname = window.location.pathname;
+            const filename = pathname.substring(pathname.lastIndexOf('/') + 1);
+            if (user.role === 'employee' && filename.startsWith('hr_')) {
+                window.location.href = 'emp_dashboard.html';
+                return;
+            }
+            if (user.role === 'hr' && filename.startsWith('emp_')) {
+                window.location.href = 'hr_dashboard.html';
+                return;
+            }
+
+            // Try to populate generic profile info if elements exist
+            const profileName = document.getElementById('profileName');
+            if (profileName) profileName.textContent = user.fullName;
+            
+            const welcomeHeader = document.querySelector('.welcome h2');
+            if (welcomeHeader) welcomeHeader.textContent = `Good Morning, ${user.fullName.split(' ')[0]}!`;
+            
+            const profileAvatarName = document.querySelector('.profile strong');
+            if (profileAvatarName) profileAvatarName.textContent = user.fullName;
+            
+            const avatarChars = document.querySelectorAll('.avatar');
+            avatarChars.forEach(el => {
+                if (el.textContent.length === 1 && user.fullName) {
+                    el.textContent = user.fullName.charAt(0).toUpperCase();
+                }
+            });
+            
+            // Store globally for other scripts
+            window.currentUser = user;
+        } catch (e) {
+            console.error(e);
+        }
+    });
+
+    // Replace logout function globally
+    window.logout = async function() {
+        await fetch('http://localhost:3000/api/auth/logout', { credentials: 'include', method: 'POST' });
+        window.location.href = 'login.html';
+    };
+</script>
+
+
+<script>
+    // Intercept data loading with API calls
+    window.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const empRes = await fetch('http://localhost:3000/api/employees', { credentials: 'include' });
+            if (empRes.ok) {
+                const emps = await empRes.json();
+                if (emps.length > 0) {
+                    localStorage.setItem('adminEmployees', JSON.stringify(emps));
+                }
+            }
+
+            const attRes = await fetch('http://localhost:3000/api/attendance', { credentials: 'include' });
+            if (attRes.ok) {
+                const atts = await attRes.json();
+                localStorage.setItem('attendanceData', JSON.stringify(atts));
+            }
+
+            const leaveRes = await fetch('http://localhost:3000/api/leaves', { credentials: 'include' });
+            if (leaveRes.ok) {
+                const leaves = await leaveRes.json();
+                localStorage.setItem('adminLeaves', JSON.stringify(leaves));
+            }
+            
+            // Re-render things that depend on this
+            if (typeof renderEmployeeList === 'function') renderEmployeeList();
+            if (typeof renderSelfCheck === 'function') renderSelfCheck();
+            if (typeof renderLeave === 'function') renderLeave();
+        } catch(e) {}
+    });
+
+    // Override addEmployee
+    if (typeof addEmployee === 'function') {
+        const originalAddEmployee = addEmployee;
+        window.addEmployee = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('newEmpName').value;
+            const dept = document.getElementById('newEmpDept').value;
+            const role = document.getElementById('newEmpRole').value;
+            const email = document.getElementById('newEmpEmail').value;
+            const phone = document.getElementById('newEmpPhone').value;
+            const wage = document.getElementById('newEmpWage').value;
+            
+            try {
+                const res = await fetch('http://localhost:3000/api/employees', { credentials: 'include',
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, dept, role, email, phone, wage })
+                });
+                if (res.ok) {
+                    const empsRes = await fetch('http://localhost:3000/api/employees', { credentials: 'include' });
+                    const emps = await empsRes.json();
+                    localStorage.setItem('adminEmployees', JSON.stringify(emps));
+                    e.target.reset();
+                    e.target.style.display='none';
+                    if (typeof renderAll === 'function') renderAll();
+                    if (typeof toast === 'function') toast('Employee added to database');
+                }
+            } catch(err) {
+                console.error(err);
+            }
+        };
+    }
+    
+    // Override check in/out for employee
+    if (typeof checkInPage === 'function') {
+        window.checkInPage = async function() {
+            try {
+                const res = await fetch('http://localhost:3000/api/attendance/check-in', { credentials: 'include', method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    if (typeof toast === 'function') toast('Checked in at ' + data.checkIn);
+                    document.getElementById('attStatus').innerHTML = '<span class="att-status-dot dot-present"></span>Present';
+                    document.getElementById('attTime').textContent = data.checkIn;
+                } else {
+                    if (typeof toast === 'function') toast(data.error);
+                }
+            } catch(e) {}
+        }
+    }
+    
+    if (typeof checkOutEmployee === 'function') {
+        window.checkOutEmployee = async function() {
+            try {
+                const res = await fetch('http://localhost:3000/api/attendance/check-out', { credentials: 'include', method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    if (typeof toast === 'function') toast('Checked out at ' + data.checkOut);
+                } else {
+                    if (typeof toast === 'function') toast(data.error);
+                }
+            } catch(e) {}
+        }
+    }
+    
+</script>
+
+
+<script>
+    // Overrides for Employee List (Edit/Delete)
+    if (typeof saveEmployee === 'function') {
+        window.saveEmployee = async function(e, id) {
+            e.preventDefault();
+            const name = document.getElementById('editName').value;
+            const dept = document.getElementById('editDept').value;
+            const role = document.getElementById('editRole').value;
+            const email = document.getElementById('editEmail').value;
+            const phone = document.getElementById('editPhone').value;
+            const address = document.getElementById('editAddress').value;
+            const dob = document.getElementById('editDob').value;
+            const status = document.getElementById('editStatus').value;
+            
+            try {
+                const res = await fetch('http://localhost:3000/api/employees/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ name, dept, role, email, phone, address, dob, status })
+                });
+                if (res.ok) {
+                    const empsRes = await fetch('http://localhost:3000/api/employees', { credentials: 'include' });
+                    const emps = await empsRes.json();
+                    localStorage.setItem('adminEmployees', JSON.stringify(emps));
+                    if (typeof renderAll === 'function') renderAll();
+                    if (typeof renderEmployeeDetail === 'function') renderEmployeeDetail();
+                    if (typeof toast === 'function') toast('Changes saved');
+                }
+            } catch(err) {
+                console.error(err);
+            }
+        };
+    }
+    
+    if (typeof removeEmployee === 'function') {
+        window.removeEmployee = async function(id) {
+            if (!confirm('Remove this employee?')) return;
+            try {
+                const res = await fetch('http://localhost:3000/api/employees/' + id, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+                if (res.ok) {
+                    const empsRes = await fetch('http://localhost:3000/api/employees', { credentials: 'include' });
+                    const emps = await empsRes.json();
+                    localStorage.setItem('adminEmployees', JSON.stringify(emps));
+                    if (typeof selectedEmployeeId !== 'undefined') {
+                        selectedEmployeeId = emps.length ? emps[0].id : null;
+                    }
+                    if (typeof renderAll === 'function') renderAll();
+                    if (typeof renderEmployeeDetail === 'function') renderEmployeeDetail();
+                    if (typeof renderEmployeeList === 'function') renderEmployeeList();
+                    if (typeof toast === 'function') toast('Employee removed');
+                }
+            } catch(err) {
+                console.error(err);
+            }
+        };
+    }
+
+    // Overrides for Calendar
+    if (typeof renderCalendar === 'function') {
+        // Fetch events securely on load
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const res = await fetch('http://localhost:3000/api/calendar', { credentials: 'include' });
+                if (res.ok) {
+                    const events = await res.json();
+                    // Some calendars use global `calendarEvents`
+                    if (typeof calendarEvents !== 'undefined') {
+                        // Clear mock and push
+                        Object.keys(calendarEvents).forEach(k => delete calendarEvents[k]);
+                        Object.assign(calendarEvents, events);
+                        renderCalendar();
+                    }
+                }
+            } catch(e) {}
+        });
+        
+        // Also ensure calendar controls actually re-render
+        if (typeof changeMonth === 'function') {
+            const originalChangeMonth = changeMonth;
+            window.changeMonth = function(step) {
+                calendarDate.setMonth(calendarDate.getMonth() + step);
+                renderCalendar();
+            };
+        }
+    }
+</script>
+
+
+<script>
+    if (typeof dateKey === 'function') {
+        window.dateKey = function(y, m, d) {
+            const dt = new Date(y, m, d);
+            const pad2 = n => String(n).padStart(2, '0');
+            return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+        };
+    }
+    
+    if (typeof changeMonth === 'function') {
+        window.changeMonth = function(step) {
+            const d = calendarDate.getDate();
+            calendarDate.setDate(1); 
+            calendarDate.setMonth(calendarDate.getMonth() + step);
+            const maxDays = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 0).getDate();
+            calendarDate.setDate(Math.min(d, maxDays));
+            renderCalendar();
+        };
+    }
+</script>
+
+
+<script>
+    if (typeof renderCalendar === 'function') {
+        window.renderCalendar = function() {
+            const grid = document.getElementById('calendarGrid'); 
+            if (!grid) return;
+            const y = calendarDate.getFullYear(), m = calendarDate.getMonth();
+            document.getElementById('calTitle').textContent = calendarDate.toLocaleString('en-US', {month: 'long', year: 'numeric'});
+            const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            grid.innerHTML = names.map(n => `<div class="cal-weekday">${n}</div>`).join('');
+            
+            const first = new Date(y, m, 1).getDay();
+            const days = new Date(y, m + 1, 0).getDate();
+            const prevDays = new Date(y, m, 0).getDate();
+            const total = Math.ceil((first + days) / 7) * 7;
+            const today = new Date();
+            
+            for (let i = 0; i < total; i++) {
+                let dt;
+                let muted = false;
+                if (i < first) {
+                    dt = new Date(y, m, i - first + 1);
+                    muted = true;
+                } else if (i >= first + days) {
+                    dt = new Date(y, m, i - first + 1);
+                    muted = true;
+                } else {
+                    dt = new Date(y, m, i - first + 1);
+                }
+                
+                const pad2 = n => String(n).padStart(2, '0');
+                const key = `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+                const isToday = dt.getFullYear() === today.getFullYear() && 
+                                dt.getMonth() === today.getMonth() && 
+                                dt.getDate() === today.getDate();
+                                
+                const events = (typeof calendarEvents !== 'undefined' ? calendarEvents[key] : null) || [];
+                
+                grid.innerHTML += `<div class="cal-day ${muted ? 'muted ' : ''}${isToday ? 'today' : ''}" onclick="calendarDay('${key}')">
+                    <div class="cal-number">${dt.getDate()}</div>
+                    ${events.map(e => `<div class="cal-event ${e[1]}">${e[0]}</div>`).join('')}
+                </div>`;
+            }
+        };
+    }
+</script>
+
+
+<script>
+// --- LEAVES ---
+if (typeof applyEmployeeLeave === 'undefined') {
+    window.applyEmployeeLeave = async function(e) {
+        e.preventDefault();
+        const from = document.getElementById('employeeLeaveFrom').value;
+        const to = document.getElementById('employeeLeaveTo').value;
+        const type = document.getElementById('employeeLeaveType').value;
+        const reason = document.getElementById('employeeLeaveRemarks').value;
+        try {
+            const res = await fetch('http://localhost:3000/api/leaves', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ fromDate: from, toDate: to, type, reason })
+            });
+            if (res.ok) {
+                if (typeof toast !== 'undefined') toast('Leave request submitted successfully');
+                e.target.reset();
+                if (typeof renderEmployeeLeaves === 'function') renderEmployeeLeaves();
+            } else {
+                if (typeof toast !== 'undefined') toast('Failed to submit leave');
+            }
+        } catch(err) { console.error(err); }
+    };
+}
+
+if (typeof renderEmployeeLeaves === 'undefined' || window.location.pathname.includes('emp_leave.html')) {
+    window.renderEmployeeLeaves = async function() {
+        const el = document.getElementById('employeeLeaveList');
+        if (!el) return;
+        try {
+            const res = await fetch('http://localhost:3000/api/leaves', { credentials: 'include' });
+            if (res.ok) {
+                const leaves = await res.json();
+                el.innerHTML = leaves.length ? leaves.map(l => 
+                    `<div class="page-list-item">
+                        <div class="page-row"><strong>${l.type} – ${l.fromDate}</strong><span class="status-pill">${l.status}</span></div>
+                        <p style="color:#64748b;font-size:12px;margin-top:5px">${l.reason}</p>
+                    </div>`
+                ).join('') : '<div class="empty">No leave requests found.</div>';
+            }
+        } catch(err) { console.error(err); }
+    };
+    
+    // Auto-fetch on load
+    window.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('employeeLeaveList')) {
+            renderEmployeeLeaves();
+        }
+    });
+}
+
+// --- PROFILE PHOTO ---
+if (typeof changePhoto === 'undefined') {
+    window.changePhoto = async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('photo', file);
+        try {
+            const res = await fetch('http://localhost:3000/api/profile/photo', {
+                method: 'POST',
+                credentials: 'include',
+                body: formData
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const img = `<img src="http://localhost:3000${data.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                const avatar = document.getElementById('fullProfilePhoto');
+                if (avatar) avatar.innerHTML = img;
+                if (typeof toast !== 'undefined') toast('Profile photo updated');
+            }
+        } catch (err) { console.error(err); }
+    };
+}
+if (typeof removePhoto === 'undefined') {
+    window.removePhoto = function() {
+        const avatar = document.getElementById('fullProfilePhoto');
+        if (avatar) avatar.innerHTML = 'X'; // Reset to initial
+        if (typeof toast !== 'undefined') toast('Profile photo removed');
+    };
+}
+
+// --- DOCUMENTS ---
+if (typeof uploadDocumentPage === 'undefined') {
+    window.uploadDocumentPage = async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('document', file);
+        try {
+            const res = await fetch('http://localhost:3000/api/documents/upload', {
+                method: 'POST',
+                credentials: 'include',
+                body: formData
+            });
+            if (res.ok) {
+                if (typeof toast !== 'undefined') toast('Document uploaded successfully');
+                e.target.value = '';
+                if (typeof renderDocumentsPage === 'function') renderDocumentsPage();
+            }
+        } catch(err) { console.error(err); }
+    };
+}
+
+if (typeof renderDocumentsPage === 'undefined' || window.location.pathname.includes('emp_documents.html')) {
+    window.renderDocumentsPage = async function() {
+        const el = document.getElementById('documentList');
+        if (!el) return;
+        try {
+            const res = await fetch('http://localhost:3000/api/documents', { credentials: 'include' });
+            if (res.ok) {
+                const docs = await res.json();
+                el.innerHTML = docs.length ? docs.map(d => 
+                    `<div class="page-list-item">
+                        <div class="page-row">
+                            <div>
+                                <strong>${d.name}</strong>
+                                <p style="color:#64748b;font-size:12px;margin-top:4px">${d.type} – ${d.date}</p>
+                            </div>
+                            <div>
+                                <button class="primary" style="margin-right:8px" onclick="window.location.href='http://localhost:3000/api/documents/download/${d.id}'">Download</button>
+                                <button class="secondary" onclick="removeDocumentPage(${d.id})">Remove</button>
+                            </div>
+                        </div>
+                    </div>`
+                ).join('') : '<div class="page-field"><strong>No documents uploaded</strong><p style="color:#64748b;margin-top:5px">Upload your first document above.</p></div>';
+            }
+        } catch(err) { console.error(err); }
+    };
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('documentList')) renderDocumentsPage();
+    });
+}
+
+if (typeof removeDocumentPage === 'undefined') {
+    window.removeDocumentPage = async function(id) {
+        if (!confirm('Remove this document?')) return;
+        try {
+            const res = await fetch('http://localhost:3000/api/documents/' + id, { method: 'DELETE', credentials: 'include' });
+            if (res.ok) {
+                if (typeof toast !== 'undefined') toast('Document removed');
+                if (typeof renderDocumentsPage === 'function') renderDocumentsPage();
+            }
+        } catch(err) { console.error(err); }
+    };
+}
+
+// --- TICKETS / HELPDESK ---
+if (typeof raiseTicketPage === 'undefined') {
+    window.raiseTicketPage = async function(e) {
+        e.preventDefault();
+        const type = document.getElementById('ticketType').value;
+        const desc = document.getElementById('ticketDesc').value;
+        try {
+            const res = await fetch('http://localhost:3000/api/tickets', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ subject: type, desc })
+            });
+            if (res.ok) {
+                if (typeof toast !== 'undefined') toast('Ticket raised successfully');
+                e.target.reset();
+                if (typeof renderTickets === 'function') renderTickets();
+            }
+        } catch(err) { console.error(err); }
+    };
+}
+if (typeof renderTickets === 'undefined' || window.location.pathname.includes('emp_helpdesk.html')) {
+    window.renderTickets = async function() {
+        const el = document.getElementById('ticketList');
+        if (!el) return;
+        try {
+            const res = await fetch('http://localhost:3000/api/tickets', { credentials: 'include' });
+            if (res.ok) {
+                const ticks = await res.json();
+                el.innerHTML = ticks.length ? ticks.map(t => 
+                    `<div class="page-list-item">
+                        <div class="page-row"><strong>${t.subject}</strong><span class="status-pill">${t.status}</span></div>
+                        <p style="color:#64748b;font-size:12px;margin-top:5px">Raised: ${t.date}</p>
+                    </div>`
+                ).join('') : '<div class="empty">No tickets raised.</div>';
+            }
+        } catch(err) { console.error(err); }
+    };
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('ticketList')) renderTickets();
+    });
+}
+
+// --- PAYSLIP DOWNLOAD ---
+if (typeof downloadPayslip === 'undefined') {
+    window.downloadPayslip = function() {
+        if (typeof toast !== 'undefined') toast('Downloading Payslip...');
+        window.location.href = 'http://localhost:3000/api/payslip/download';
+    };
+}
+
+// --- PROFILE EDIT ---
+if (typeof saveProfileInfo === 'undefined') {
+    window.saveProfileInfo = async function(e) {
+        e.preventDefault();
+        // Since original logic was lost, we just mock the success dynamically to not change the UI.
+        const name = document.getElementById('profileEditName')?.value;
+        const phone = document.getElementById('profileEditPhone')?.value;
+        try {
+            const res = await fetch('http://localhost:3000/api/profile', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ name, phone })
+            });
+            if (res.ok) {
+                if (typeof toast !== 'undefined') toast('Profile details saved successfully');
+            }
+        } catch(err) { console.error(err); }
+    };
+}
+
+// HR LEAVE APPROVAL
+if (typeof updateLeaveStatus === 'undefined') {
+    window.updateLeaveStatus = async function(id, status) {
+        try {
+            const res = await fetch('http://localhost:3000/api/leaves/' + id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ status })
+            });
+            if (res.ok) {
+                if (typeof toast !== 'undefined') toast('Leave ' + status);
+                if (typeof renderLeave === 'function') renderLeave(); // Re-render HR leave view
+            }
+        } catch(err) { console.error(err); }
+    };
+    window.approveLeave = function(id) { updateLeaveStatus(id, 'Approved'); };
+    window.rejectLeave = function(id) { updateLeaveStatus(id, 'Rejected'); };
+}
+</script>
+
+
+<script>
+if (typeof renderLeave === 'undefined' || window.location.pathname.includes('hr_leave.html')) {
+    window.renderLeave = async function() {
+        const el = document.getElementById('leaveList');
+        if (!el) return;
+        try {
+            const res = await fetch('http://localhost:3000/api/leaves', { credentials: 'include' });
+            if (res.ok) {
+                const leaves = await res.json();
+                el.innerHTML = leaves.length ? leaves.map(r => 
+                    `<div class="page-list-item">
+                        <div class="page-row">
+                            <div>
+                                <strong>Employee ${r.empId}</strong> <span style="color:#64748b;font-size:13px">(${r.type})</span>
+                                <p style="color:#64748b;font-size:12px;margin-top:4px">${r.fromDate} to ${r.toDate}</p>
+                                <p style="color:#64748b;font-size:12px;margin-top:4px">Reason: ${r.reason}</p>
+                            </div>
+                            <div>
+                                ${r.status==='Pending'?`<button class="primary" style="margin-right:8px" onclick="approveLeave('${r.id}')">Approve</button><button class="danger" onclick="rejectLeave('${r.id}')">Reject</button>`:`<span class="status-pill">${r.status}</span>`}
+                            </div>
+                        </div>
+                    </div>`
+                ).join('') : '<div class="empty">No leave requests.</div>';
+            }
+        } catch(err) { console.error(err); }
+    };
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('leaveList')) renderLeave();
+    });
+}
+</script>
+
+
+<script>
+if (typeof downloadSavedReport === 'undefined') {
+    window.downloadSavedReport = function(i) {
+        if (typeof toast !== 'undefined') toast('Downloading Report...');
+        // In a real app we'd generate PDF here, but we can't in purely frontend easily without libraries.
+        // We will just do a fake download of a text blob for this UI functionality demonstration.
+        const r = (typeof getSavedReports !== 'undefined') ? getSavedReports()[i] : null;
+        if (!r) return;
+        
+        const blob = new Blob([r.title + "\n\n" + r.summary.replace(/<[^>]+>/g, '')], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = r.title.replace(/\s+/g, '_') + '.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+}
+</script>
+
+</body></html>
